@@ -1,0 +1,39 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.class
+*.so
+.Python
+venv/
+.env/
+.venv/
+ENV/
+env/
+*.egg-info/
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Django specific
+db.sqlite3
+db.sqlite3-journal
+media/
+local_settings.py
+
+# Node / frontend
+node_modules/
+dist/
+build/
+*.local
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.local
+.env.*.local
