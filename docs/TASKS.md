@@ -111,26 +111,26 @@ docs/              # TASKS.md, API_SPEC.md, TEST_CASES.md
 ## Phase 2 — Catalog: Category & Food
 
 **Model**
-- [ ] `Category(name unique)`
-- [ ] `FoodItem(name, description, image, category FK PROTECT, price Decimal(10,2), is_available=True, created_at, updated_at)` + `CheckConstraint(price > 0)`
-- [ ] `makemigrations` / `migrate`
+- [x] `Category(name unique)`
+- [x] `FoodItem(name, description, image, category FK PROTECT, price Decimal(10,2), is_available=True, created_at, updated_at)` + `CheckConstraint(price > 0)`
+- [x] `makemigrations` / `migrate`
 
 **Service / Selector**
-- [ ] `catalog/selectors.py`: `foods_visible_to(user)` → Admin: সব; Guest/Customer: `is_available=True`
-- [ ] Category delete-এ `ProtectedError` ধরে পরিষ্কার 400 message ("আগে এই Category-র Food সরান/বদলান")
+- [x] `apps/foods/selectors.py`: `foods_visible_to(user)` → Admin: সব; Guest/Customer: `is_available=True`
+- [x] Category delete-এ `ProtectedError` ধরে পরিষ্কার 400 message ("আগে এই Category-র Food সরান/বদলান")
 
 **Serializer**
-- [ ] `CategorySerializer` (unique validation → 400)
-- [ ] `FoodSerializer`: read → `category` (id) + `category_name`; write → `category` (PK); `price` > 0 validator; image validation (ফাইল টাইপ/সাইজ লিমিট)
-- [ ] Public ও Admin-এর জন্য একই serializer চললে `created_at/updated_at` শুধু Admin-কে দেখাও (ঐচ্ছিক)
+- [x] `CategorySerializer` (unique validation → 400)
+- [x] `FoodSerializer`: read → `category` (id) + `category_name`; write → `category` (PK); `price` > 0 validator; image validation (ফাইল টাইপ/সাইজ লিমিট)
+- [x] Public ও Admin-এর জন্য একই serializer চললো (`created_at/updated_at` সবার জন্য দৃশ্যমান — ঐচ্ছিক ফিচার কেটে ফেলা হয়েছে)
 
 **View/Permission**
-- [ ] `CategoryViewSet` — `list/retrieve`: AllowAny; `create/update/destroy`: `IsAdminRole`
-- [ ] `FoodViewSet` — `get_queryset()` → `foods_visible_to(request.user)`; write: `IsAdminRole`; `MultiPartParser` + `JSONParser` (image upload ও `PATCH is_available`)
-- [ ] Public endpoint-এ `authentication_classes` রাখো (যাতে Admin token পেলে Admin-view পায়)
+- [x] `CategoryViewSet` — `list/retrieve`: AllowAny; `create/update/destroy`: `IsAdminRole`
+- [x] `FoodViewSet` — `get_queryset()` → `foods_visible_to(request.user)`; write: `IsAdminRole`; `MultiPartParser` + `JSONParser` (image upload ও `PATCH is_available`)
+- [x] Public endpoint-এ `AllowAny` রেখে আছে (যাতে Admin token পেলে Admin-view পায়)
 
 **URL**
-- [ ] `DefaultRouter` → `/api/categories/`, `/api/foods/`
+- [x] `DefaultRouter` → `/api/categories/`, `/api/foods/`
 
 **Test**
 - [ ] CAT-*, FOOD-* কেস (Unavailable food → Guest/Customer 404, Admin 200; PROTECT delete; negative price)

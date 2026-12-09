@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'apps.accounts',
+    'apps.common',
     'apps.categories',
     'apps.foods',
     'apps.tables',

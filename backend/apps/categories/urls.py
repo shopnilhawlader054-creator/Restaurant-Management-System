@@ -1,11 +1,11 @@
-from django.urls import path, include
+﻿from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import *
+from .views import CategoryViewSet
 
 
 router = DefaultRouter()
-# router.register(r'endpoint', ViewSet, basename='endpoint')
+router.register(r"categories", CategoryViewSet, basename="category")
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path("", include(router.urls)),
 ]
