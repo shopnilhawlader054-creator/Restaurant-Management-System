@@ -29,14 +29,3 @@ class FoodViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return foods_visible_to(self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save()
-
-    def perform_update(self, serializer):
-        serializer.save()
-
-    def destroy(self, request, *args, **kwargs):
-        instance = self.get_object()
-        self.perform_destroy(instance)
-        return Response(status=status.HTTP_204_NO_CONTENT)

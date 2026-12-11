@@ -133,23 +133,23 @@ docs/              # TASKS.md, API_SPEC.md, TEST_CASES.md
 - [x] `DefaultRouter` → `/api/categories/`, `/api/foods/`
 
 **Test**
-- [ ] CAT-*, FOOD-* কেস (Unavailable food → Guest/Customer 404, Admin 200; PROTECT delete; negative price)
+- [x] CAT-*, FOOD-* কেস (Unavailable food → Guest/Customer 404, Admin 200; PROTECT delete; negative price)
 
 ---
 
 ## Phase 3 — Restaurant Table (Admin, standalone)
 
 **Model**
-- [ ] `RestaurantTable(table_number unique, capacity, status choices AVAILABLE/RESERVED/OCCUPIED default AVAILABLE)` + `CheckConstraint(capacity >= 1)`
+- [x] `RestaurantTable(table_number unique, capacity, status choices AVAILABLE/RESERVED/OCCUPIED default AVAILABLE)` + `CheckConstraint(capacity >= 1)`
 
 **Serializer**
-- [ ] `TableSerializer`: `capacity >= 1`, `status` choices validation
+- [x] `TableSerializer`: `capacity >= 1`, `status` choices validation
 
 **View/Permission**
-- [ ] `TableViewSet` — সব action `IsAdminRole`; `PATCH` দিয়ে status পরিবর্তন
+- [x] `TableViewSet` — সব action `IsAdminRole`; `PATCH` দিয়ে status পরিবর্তন
 
 **URL / Test**
-- [ ] `/api/tables/`; TBL-* কেস
+- [x] `/api/tables/`; TBL-* কেস
 
 ---
 

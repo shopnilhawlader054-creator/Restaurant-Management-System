@@ -43,30 +43,6 @@ class FoodSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "category_name", "created_at", "updated_at")
-        extra_kwargs = {
-            "name": {"required": True, "allow_blank": False},
-            "description": {"required": True, "allow_blank": False},
-            "price": {"required": True, "min_value": Decimal("0.01")},
-            "image": {"required": True},
-        }
-
-    def validate_name(self, value):
-        value = (value or "").strip()
-        if not value:
-            raise serializers.ValidationError("Food name cannot be empty.")
-        return value
-
-    def validate_price(self, value):
-        try:
-            value = Decimal(str(value))
-        except (InvalidOperation, TypeError, ValueError):
-            raise serializers.ValidationError("Price must be a valid decimal number.")
-        if value <= 0:
-            raise serializers.ValidationError("Price must be greater than 0.")
-        quantized = value.quantize(Decimal("0.01"))
-        if value != quantized:
-            raise serializers.ValidationError("Price can have at most 2 decimal places.")
-        return quantized
 
     def validate_image(self, value):
         if value is None:

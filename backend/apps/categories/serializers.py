@@ -29,9 +29,9 @@ ame must be unique (case-insensitive) -> 400 on duplicate (CAT-04).
         if not value:
             raise serializers.ValidationError("Category name cannot be empty or spaces only.")
         # Case-insensitive duplicate guard (e.g. "Pizza" vs "pizza") -> CAT-04.
-        if not self.instance:
-            return value
-        qs = Category.objects.filter(name__iexact=value).exclude(pk=self.instance.pk)
+        qs = Category.objects.filter(name__iexact=value)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             raise serializers.ValidationError("A category with this name already exists.")
         return value
