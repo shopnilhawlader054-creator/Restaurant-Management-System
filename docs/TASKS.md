@@ -156,27 +156,27 @@ docs/              # TASKS.md, API_SPEC.md, TEST_CASES.md
 ## Phase 4 — Cart
 
 **Model**
-- [ ] `Cart(user OneToOne CASCADE, updated_at)`
-- [ ] `CartItem(cart CASCADE, food CASCADE, quantity)` + `UniqueConstraint(cart, food)` + `CheckConstraint(quantity >= 1)`
+- [x] `Cart(user OneToOne CASCADE, updated_at)`
+- [x] `CartItem(cart CASCADE, food CASCADE, quantity)` + `UniqueConstraint(cart, food)` + `CheckConstraint(quantity >= 1)`
 
 **Service (cart/services.py)**
-- [ ] `get_or_create_cart(user)`
-- [ ] `add_item(user, food_id, quantity)` → food `is_available` না হলে 400; আগে থেকে থাকলে **quantity যোগ** (নতুন row নয়); `F()`/`select_for_update` দিয়ে race এড়াও
-- [ ] `update_quantity(user, item_id, quantity)` → `quantity >= 1`
-- [ ] `remove_item(user, item_id)`
-- [ ] `calculate_totals(cart)` → প্রতিটি `item.food.price * quantity` (**DB-র বর্তমান price**) → `subtotal`, `total`
+- [x] `get_or_create_cart(user)`
+- [x] `add_item(user, food_id, quantity)` → food `is_available` না হলে 400; আগে থেকে থাকলে **quantity যোগ** (নতুন row নয়); `F()`/`select_for_update` দিয়ে race এড়াও
+- [x] `update_quantity(user, item_id, quantity)` → `quantity >= 1`
+- [x] `remove_item(user, item_id)`
+- [x] `calculate_totals(cart)` → প্রতিটি `item.food.price * quantity` (**DB-র বর্তমান price**) → `subtotal`, `total`
 
 **Serializer**
-- [ ] `CartItemAddSerializer`: শুধু `food_id`, `quantity` (`min_value=1`, integer)। অন্য কোনো ফিল্ড (`price`, `total`, `user`) **ignore**
-- [ ] `CartItemUpdateSerializer`: শুধু `quantity`
-- [ ] `CartSerializer` (read-only): items (food summary + `subtotal`), `subtotal`, `total`, `has_unavailable_items`
+- [x] `CartItemAddSerializer`: শুধু `food_id`, `quantity` (`min_value=1`, integer)। অন্য কোনো ফিল্ড (`price`, `total`, `user`) **ignore**
+- [x] `CartItemUpdateSerializer`: শুধু `quantity`
+- [x] `CartSerializer` (read-only): items (food summary + `subtotal`), `subtotal`, `total`, `has_unavailable_items`
 
 **View/Permission**
-- [ ] `CartView` (GET), `CartItemCreateView` (POST), `CartItemDetailView` (PATCH, DELETE) — সব `IsCustomerRole`
-- [ ] Item lookup সবসময় `cart__user=request.user` দিয়ে (অন্যের item → 404)
+- [x] `CartView` (GET), `CartItemCreateView` (POST), `CartItemDetailView` (PATCH, DELETE) — সব `IsCustomerRole`
+- [x] Item lookup সবসময় `cart__user=request.user` দিয়ে (অন্যের item → 404)
 
 **URL / Test**
-- [ ] `/api/cart/`, `/api/cart/items/`, `/api/cart/items/<id>/`; CART-* কেস
+- [x] `/api/cart/`, `/api/cart/items/`, `/api/cart/items/<id>/`; CART-* কেস
 
 ---
 
