@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q
 
 
 class Order(models.Model):
@@ -24,6 +25,17 @@ class Order(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['status', 'created_at']),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(total_amount__gte=0),
+                name='order_total_amount_nonnegative',
+            ),
+        ]
+
     def __str__(self):
         return self.order_number
 
@@ -44,6 +56,18 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name='orderitem_quantity_gte_1',
+            ),
+            models.CheckConstraint(
+                condition=Q(unit_price__gt=0),
+                name='orderitem_unit_price_gt_0',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.quantity} x {self.food_name}'
