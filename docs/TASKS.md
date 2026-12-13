@@ -183,42 +183,42 @@ docs/              # TASKS.md, API_SPEC.md, TEST_CASES.md
 ## Phase 5 — Order, OrderItem, Payment & Bill (মূল Vertical Slice)
 
 **Model**
-- [ ] `Order(order_number unique, customer PROTECT, total_amount, status default PENDING, created_at)` + indexes
-- [ ] `OrderItem(order CASCADE, food SET_NULL null, food_name, quantity, unit_price, subtotal)` + Check constraints
-- [ ] `Payment(order OneToOne CASCADE, method, status default PENDING, amount, created_at, updated_at)`
+- [x] `Order(order_number unique, customer PROTECT, total_amount, status default PENDING, created_at)` + indexes
+- [x] `OrderItem(order CASCADE, food SET_NULL null, food_name, quantity, unit_price, subtotal)` + Check constraints
+- [x] `Payment(order OneToOne CASCADE, method, status default PENDING, amount, created_at, updated_at)`
 
 **Service (orders/services.py)**
-- [ ] `generate_order_number()` → যেমন `ORD-YYYYMMDD-XXXXXX` (random/sequence; unique collision-এ retry)
-- [ ] `place_order(user, payment_method)` — `@transaction.atomic`:
-  - [ ] Cart + items lock (`select_for_update`) / `select_related("food")`
-  - [ ] Cart খালি → 400 `"Cart is empty"`
-  - [ ] কোনো food `is_available=False` → 400 + unavailable item-এর তালিকা; Cart অপরিবর্তিত
-  - [ ] Order তৈরি (PENDING) → প্রতিটি CartItem থেকে `OrderItem` (`food_name`, `unit_price = food.price` **DB থেকে**, `subtotal`)
-  - [ ] `total_amount = sum(subtotal)` (Backend-calculated)
-  - [ ] `Payment(method, status=PENDING, amount=total_amount)`
-  - [ ] Cart items delete
-- [ ] `update_status(order, status)` — valid choice যাচাই (MVP-তে যেকোনো valid status-এ transition অনুমোদিত)
-- [ ] `update_payment_status(payment, status)` — `PENDING`/`PAID`
-- [ ] `build_bill(order)` → bill dict
+- [x] `generate_order_number()` → যেমন `ORD-YYYYMMDD-XXXXXX` (random/sequence; unique collision-এ retry)
+- [x] `place_order(user, payment_method)` — `@transaction.atomic`:
+  - [x] Cart + items lock (`select_for_update`) / `select_related("food")`
+  - [x] Cart খালি → 400 `"Cart is empty"`
+  - [x] কোনো food `is_available=False` → 400 + unavailable item-এর তালিকা; Cart অপরিবর্তিত
+  - [x] Order তৈরি (PENDING) → প্রতিটি CartItem থেকে `OrderItem` (`food_name`, `unit_price = food.price` **DB থেকে**, `subtotal`)
+  - [x] `total_amount = sum(subtotal)` (Backend-calculated)
+  - [x] `Payment(method, status=PENDING, amount=total_amount)`
+  - [x] Cart items delete
+- [x] `update_status(order, status)` — valid choice যাচাই (MVP-তে যেকোনো valid status-এ transition অনুমোদিত)
+- [x] `update_payment_status(payment, status)` — `PENDING`/`PAID`
+- [x] `build_bill(order)` → bill dict
 
 **Serializer**
-- [ ] `PlaceOrderSerializer`: শুধু `payment_method` (choices)। Body-র `price/total/status/customer` সব ignore
-- [ ] `OrderListSerializer`, `OrderDetailSerializer` (items + payment, সব read-only)
-- [ ] `OrderStatusSerializer`: শুধু `status` (choices)
-- [ ] `PaymentSerializer` (read), `PaymentStatusSerializer` (শুধু `status`)
-- [ ] `BillSerializer` (read-only)
+- [x] `PlaceOrderSerializer`: শুধু `payment_method` (choices)। Body-র `price/total/status/customer` সব ignore
+- [x] `OrderListSerializer`, `OrderDetailSerializer` (items + payment, সব read-only)
+- [x] `OrderStatusSerializer`: শুধু `status` (choices)
+- [x] `PaymentSerializer` (read), `PaymentStatusSerializer` (শুধু `status`)
+- [x] `BillSerializer` (read-only)
 
 **View/Permission**
-- [ ] `OrderViewSet`: `get_queryset()` → Admin: `all()`; Customer: `filter(customer=request.user)` (BR-4/5, অন্যের ID → 404)
-- [ ] `create` → `IsCustomerRole`; `list/retrieve` → `IsAuthenticated`
-- [ ] `PATCH /orders/<id>/status/` → `IsAdminRole`
-- [ ] `GET /orders/<id>/bill/` → একই queryset (Owner/Admin)
-- [ ] `PaymentViewSet` (list, partial_update) → `IsAdminRole`
-- [ ] `select_related/prefetch_related` দিয়ে N+1 এড়াও
+- [x] `OrderViewSet`: `get_queryset()` → Admin: `all()`; Customer: `filter(customer=request.user)` (BR-4/5, অন্যের ID → 404)
+- [x] `create` → `IsCustomerRole`; `list/retrieve` → `IsAuthenticated`
+- [x] `PATCH /orders/<id>/status/` → `IsAdminRole`
+- [x] `GET /orders/<id>/bill/` → একই queryset (Owner/Admin)
+- [x] `PaymentViewSet` (list, partial_update) → `IsAdminRole`
+- [x] `select_related/prefetch_related` দিয়ে N+1 এড়াও
 
 **URL / Test**
-- [ ] `/api/orders/`, `/api/orders/<id>/`, `/api/orders/<id>/status/`, `/api/orders/<id>/bill/`, `/api/payments/`, `/api/payments/<id>/`
-- [ ] ORD-*, STS-*, PAY-* কেস; **rollback টেস্ট** (মাঝপথে exception মক করে নিশ্চিত করো কোনো আংশিক Order/OrderItem/Payment নেই)
+- [x] `/api/orders/`, `/api/orders/<id>/`, `/api/orders/<id>/status/`, `/api/orders/<id>/bill/`, `/api/payments/`, `/api/payments/<id>/`
+- [x] ORD-*, STS-*, PAY-* কেস; **rollback টেস্ট** (মাঝপথে exception মক করে নিশ্চিত করো কোনো আংশিক Order/OrderItem/Payment নেই)
 
 ---
 
