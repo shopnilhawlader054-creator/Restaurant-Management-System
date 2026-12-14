@@ -225,17 +225,17 @@ docs/              # TASKS.md, API_SPEC.md, TEST_CASES.md
 ## Phase 6 — Customers & Dashboard (Admin)
 
 **Selector**
-- [ ] `customers_qs()` → `User.objects.filter(role="CUSTOMER")` (+ `orders_count` annotate)
-- [ ] `dashboard/selectors.py`: `total_foods`, `total_categories`, `total_customers`, `total_orders`, `todays_orders` (`timezone.localdate()` ভিত্তিক), `total_sales` (**শুধু `COMPLETED`** — `Sum(total_amount)`, `Coalesce(..., 0)`), `recent_orders` (শেষ ৫–১০টি)
+- [x] `customers_qs()` → `User.objects.filter(role="CUSTOMER")` (+ `orders_count` annotate)
+- [x] `dashboard/selectors.py`: `total_foods`, `total_categories`, `total_customers`, `total_orders`, `todays_orders` (`timezone.localdate()` ভিত্তিক), `total_sales` (**শুধু `COMPLETED`** — `Sum(total_amount)`, `Coalesce(..., 0)`), `recent_orders` (শেষ ৫–১০টি)
 
 **Serializer / View / URL**
-- [ ] `CustomerSerializer` (পাসওয়ার্ড/hash **কখনো নয়**)
-- [ ] `CustomerViewSet` (list, retrieve) — `IsAdminRole`; Admin-এর id দিলে 404
-- [ ] `DashboardView` — `IsAdminRole`
-- [ ] `/api/customers/`, `/api/customers/<id>/`, `/api/dashboard/`
+- [x] `CustomerSerializer` (পাসওয়ার্ড/hash **কখনো নয়**)
+- [x] `CustomerViewSet` (list, retrieve) — `IsAdminRole`; Admin-এর id দিলে 404
+- [x] `DashboardView` — `IsAdminRole`
+- [x] `/api/customers/`, `/api/customers/<id>/`, `/api/dashboard/`
 
 **Test**
-- [ ] CUS-*, DSH-* কেস (Cancelled/Pending Sales-এ নেই; আজকের/গতকালের Order)
+- [x] CUS-*, DSH-* কেস (Cancelled/Pending Sales-এ নেই; আজকের/গতকালের Order)
 
 ---
 
