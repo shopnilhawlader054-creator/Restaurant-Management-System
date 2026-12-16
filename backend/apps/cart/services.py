@@ -27,7 +27,7 @@ def add_item(user, food_id, quantity):
         raise CartError("Quantity must be at least 1.")
 
     try:
-        food = FoodItem.objects.select_for_update().get(pk=food_id)
+        food = FoodItem.objects.get(pk=food_id)
     except FoodItem.DoesNotExist:
         raise CartError("Food item not found.")
 
@@ -36,13 +36,13 @@ def add_item(user, food_id, quantity):
 
     cart = get_or_create_cart(user)
 
-    with transaction.atomic():
-        item, created = CartItem.objects.select_for_update().get_or_create(
+
+    item, created = CartItem.objects.get_or_create(
             cart=cart,
             food=food,
             defaults={'quantity': quantity},
         )
-        if not created:
+    if not created:
             item.quantity = F('quantity') + quantity
             item.save(update_fields=['quantity'])
             item.refresh_from_db()
@@ -57,7 +57,7 @@ def update_quantity(user, item_id, quantity):
         raise CartError("Quantity must be at least 1.")
 
     try:
-        item = CartItem.objects.select_for_update().get(
+        item = CartItem.get(
             pk=item_id, cart__user=user
         )
     except CartItem.DoesNotExist:
@@ -68,7 +68,7 @@ def update_quantity(user, item_id, quantity):
     return item
 
 
-@transaction.atomic
+
 def remove_item(user, item_id):
     """Remove a cart item belonging to the user."""
     try:
@@ -83,14 +83,14 @@ def calculate_totals(cart):
     """Calculate subtotal and total from current food prices in DB."""
     items = cart.items.select_related('food').all()
     subtotal = Decimal('0.00')
-    has_unavailable = False
+    unavailable_items = []
 
     for item in items:
         price = item.food.price if item.food else Decimal('0.00')
         item_subtotal = price * item.quantity
         subtotal += item_subtotal
         if item.food and not item.food.is_available:
-            has_unavailable = True
+            unavailable_items.append(item.food.name)
 
     subtotal = subtotal.quantize(Decimal('0.01'))
     total = subtotal.quantize(Decimal('0.01'))
@@ -98,5 +98,5 @@ def calculate_totals(cart):
     return {
         'subtotal': subtotal,
         'total': total,
-        'has_unavailable_items': has_unavailable,
+        'unavailable_items':unavailable_items,
     }

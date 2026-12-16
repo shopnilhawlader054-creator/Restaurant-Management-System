@@ -39,7 +39,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         if self.action == 'list':
             return OrderListSerializer
         if self.action == 'create':
-            return PlaceOrderSerializer
+            return PlaceOrderSerializer #only method chack
         if self.action == 'retrieve':
             return OrderDetailSerializer
         if self.action == 'partial_update':
@@ -77,17 +77,14 @@ class OrderViewSet(viewsets.ModelViewSet):
         return Response(BillSerializer(bill_data).data)
 
 
-class PaymentViewSet(viewsets.ViewSet):
+class PaymentViewSet(viewsets.ModelViewSet):
     """
     GET     /api/payments/              -> Payment list (admin only)
     PATCH   /api/payments/<id>/         -> Payment status update (admin only)
     """
+    queryset = Payment.objects.select_related('order__customer').all()
+    serializer_class = PaymentSerializer
     permission_classes = [IsAdminRole, IsAuthenticated]
-
-    def list(self, request):
-        payments = Payment.objects.select_related('order__customer').all()
-        serializer = PaymentSerializer(payments, many=True)
-        return Response(serializer.data)
 
     def partial_update(self, request, pk=None):
         try:

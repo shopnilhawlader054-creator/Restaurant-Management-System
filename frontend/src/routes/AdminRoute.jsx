@@ -1,9 +1,13 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function AdminRoute({ children }) {
-  const { user } = useAuth()
-  return user && user.role === 'admin' ? children : <Navigate to='/customer' />
+  const { auth } = useAuth()
+  const isAdmin = auth.user?.role?.toUpperCase() === 'ADMIN'
+  if (!isAdmin) {
+    return <Navigate to="/" replace />
+  }
+  return children || <Outlet />
 }
 
 export default AdminRoute

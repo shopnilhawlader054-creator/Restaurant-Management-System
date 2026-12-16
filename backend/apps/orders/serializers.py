@@ -21,6 +21,7 @@ class OrderListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = ['id', 'order_number', 'total_amount', 'status', 'created_at']
+        read_only_fields = fields
 
 
 class OrderDetailSerializer(serializers.ModelSerializer):

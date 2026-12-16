@@ -87,6 +87,11 @@ def place_order(user, payment_method: str):
     OrderItem.objects.bulk_create(order_items)
 
     # Step 7: Create Payment
+    valid_statuses = [choice[0] for choice in Payment.Method.choices]
+    if payment_method not in valid_statuses:
+        raise ValidationError({
+            'status': f'Invalid method. Choose from {valid_statuses}'
+        })
     Payment.objects.create(
         order=order,
         method=payment_method,
@@ -111,7 +116,7 @@ def update_status(order, status: str):
             'status': f'Invalid status. Choose from {valid_statuses}'
         })
     order.status = status
-    order.save(update_fields=['status'])
+    order.save(update_fields=['status','updated_at'])
     return order
 
 

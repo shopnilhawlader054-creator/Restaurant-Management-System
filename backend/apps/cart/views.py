@@ -34,10 +34,12 @@ class CartItemCreateView(APIView):
             item = add_item(request.user, food_id, quantity)
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-        cart = get_or_create_cart(request.user)
-        cart_serializer = CartSerializer(cart, context={'request': request})
-        return Response(cart_serializer.data, status=status.HTTP_201_CREATED)
+        
+        return Response({
+        "id": item.id,
+        "food_id": item.food_id,
+        "quantity": item.quantity,
+    }, status=status.HTTP_201_CREATED)
 
 
 class CartItemDetailView(APIView):
@@ -69,9 +71,9 @@ class CartItemDetailView(APIView):
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        cart = get_or_create_cart(request.user)
-        cart_serializer = CartSerializer(cart, context={'request': request})
-        return Response(cart_serializer.data, status=status.HTTP_200_OK)
+        # cart = get_or_create_cart(request.user)
+        # cart_serializer = CartSerializer(cart, context={'request': request})
+        return Response( status=status.HTTP_200_OK)
 
     def delete(self, request, item_id):
         item = self._get_user_item(request, item_id)
@@ -83,6 +85,6 @@ class CartItemDetailView(APIView):
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        cart = get_or_create_cart(request.user)
-        cart_serializer = CartSerializer(cart, context={'request': request})
-        return Response(cart_serializer.data, status=status.HTTP_200_OK)
+        # cart = get_or_create_cart(request.user)
+        # cart_serializer = CartSerializer(cart, context={'request': request})
+        return Response(status=status.HTTP_200_OK)
