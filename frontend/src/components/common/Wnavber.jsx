@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { authService } from "../../services/authService";
+
 import {
   Crown,
   LogOut,
@@ -12,8 +13,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 
 export default function Wnavbar() {
-  const { auth, refreshAuthState } = useAuth();
-  const navigate = useNavigate();
+  const { auth, refreshAuthState,logout } = useAuth();
+    const navigate = useNavigate();
 
   const isAuthenticated = Boolean(auth?.isAuthenticated);
   const user = auth?.user;
@@ -28,26 +29,16 @@ export default function Wnavbar() {
     console.log("Updated User:", auth?.user);
   }, [auth]);
   console.log("Current Auth:", auth);
-
+function logouts (){
+  logout()
+  navigate("/login");
+}
   const navLinkClasses = ({ isActive }) =>
     isActive
       ? "border-b-2 border-[#E5B84B] pb-1 font-semibold text-[#E5B84B] transition"
       : "pb-1 text-[#FAF3E8]/90 transition hover:text-[#E5B84B]";
 
-  const logout = async () => {
-    try {
-      if (auth.refresh) {
-        await authService.logout({ refresh: auth.refresh });
-      }
-    } catch (error) {
-      console.error("Logout failed:", error);
-    } finally {
-      localStorage.clear();
-      sessionStorage.clear();
-      refreshAuthState();
-    }
-    navigate("/login");
-  };
+  
 
   return (
     <header className="relative z-20 border-b border-[#E5B84B]/30 bg-gradient-to-r from-[#240505] via-[#3A0909] to-[#240505] text-[#FAF3E8] shadow-md">
@@ -60,9 +51,9 @@ export default function Wnavbar() {
           <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#E5B84B] bg-[#3A0909] text-[#E5B84B] shadow-inner">
             <Crown className="h-5 w-5" />
           </div>
-          <div className="leading-tight">
+          <div className="leading-tight ">
             <span
-              className="block text-xl font-bold tracking-wide text-[#F3CA63]"
+              className="block text-xl  font-bold tracking-wide text-[#F3CA63]"
               style={{ fontFamily: "'Playfair Display', serif" }}
             >
               RestoFlow
@@ -135,7 +126,7 @@ export default function Wnavbar() {
                 {/* Logout */}
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={logouts}
                   className="flex items-center gap-1.5 rounded-full bg-[#E5B84B] px-3.5 py-2 text-xs font-bold text-[#2A0808] transition hover:bg-[#f0c75e]"
                 >
                   <LogOut className="h-3.5 w-3.5" />

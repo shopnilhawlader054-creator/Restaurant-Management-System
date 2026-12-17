@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 
+
 export const AuthContext = createContext(null);
 
 const ACCESS_KEY = "access_token";
@@ -39,14 +40,33 @@ const loadAuthFromStorage = () => {
 };
 
 export function AuthProvider({ children }) {
+
   const [auth, setAuth] = useState(() => loadAuthFromStorage());
+  const [logoutmsg,setLogoutMsg] = useState(false)
 
   const refreshAuthState = () => {
     setAuth(loadAuthFromStorage());
   };
 
+
+  const logout = async () => {
+    try {
+      if (auth.refresh) {
+        await authService.logout({ refresh: auth.refresh });
+      }
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      localStorage.clear();
+      sessionStorage.clear();
+      refreshAuthState();
+      setLogoutMsg((prev) => !prev)
+    }
+
+  };
+
   return (
-    <AuthContext.Provider value={{ auth, setAuth, refreshAuthState }}>
+    <AuthContext.Provider value={{ auth, setAuth, refreshAuthState,logout,logoutmsg }}>
       {children}
     </AuthContext.Provider>
   );
