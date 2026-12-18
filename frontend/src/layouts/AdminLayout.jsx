@@ -2,7 +2,7 @@
 import { Outlet } from "react-router-dom";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminNavbar from "../components/admin/AdminNavbar";
-
+import AuthFooter from "../components/common/AuthFooter";
 
 function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,6 +27,7 @@ function AdminLayout() {
         <main className="flex-1">
           <Outlet />
         </main>
+        <AuthFooter/>
       </div>
     </div>
   );

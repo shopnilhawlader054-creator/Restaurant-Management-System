@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from "react";
-
+import { createContext, useContext, useState, useEffect } from "react";
+import { getAllFoods } from "../Helpers/foodOparation";
+// import { authService } from "../services/authService"; // না থাকলে import করে নিয়ো
 
 export const AuthContext = createContext(null);
 
@@ -40,14 +41,49 @@ const loadAuthFromStorage = () => {
 };
 
 export function AuthProvider({ children }) {
-
   const [auth, setAuth] = useState(() => loadAuthFromStorage());
-  const [logoutmsg,setLogoutMsg] = useState(false)
+  const [logoutmsg, setLogoutMsg] = useState(false);
+  const [foods, setFoods] = useState({
+    data: [],
+    loading: true,
+    error: "",
+  });
 
   const refreshAuthState = () => {
     setAuth(loadAuthFromStorage());
   };
 
+  // ========== GET ALL FOOD ==========
+  const fetchFoods = async () => {
+    setFoods((prev) => ({ ...prev, loading: true, error: "" }));
+    try {
+      const data = await getAllFoods();
+      setFoods({
+        data,
+        loading: false, // ✅ এখানে false হবে
+        error: "",
+      });
+    } catch (err) {
+      setFoods((prev) => ({
+        ...prev,
+        loading: false,
+        error: err.message,
+      }));
+    }
+  };
+
+  // ✅ useEffect এখন AuthProvider-এর ভেতরে
+  useEffect(() => {
+    fetchFoods();
+  }, []);
+
+  // ========== REMOVE FOOD ==========
+  const removeFoodFromState = (id) => {
+    setFoods((prev) => ({
+      ...prev,
+      data: prev.data.filter((food) => food.id !== id), // ✅ prev.data.filter
+    }));
+  };
 
   const logout = async () => {
     try {
@@ -60,13 +96,24 @@ export function AuthProvider({ children }) {
       localStorage.clear();
       sessionStorage.clear();
       refreshAuthState();
-      setLogoutMsg((prev) => !prev)
+      setLogoutMsg((prev) => !prev);
     }
-
   };
 
   return (
-    <AuthContext.Provider value={{ auth, setAuth, refreshAuthState,logout,logoutmsg }}>
+    <AuthContext.Provider
+      value={{
+        auth,
+        setAuth,
+        refreshAuthState,
+        logout,
+        logoutmsg,
+        foods,               // ✅ যোগ করা হয়েছে
+        setFoods,
+        fetchFoods,          // ✅ যোগ করা হয়েছে
+        removeFoodFromState, // ✅ যোগ করা হয়েছে
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

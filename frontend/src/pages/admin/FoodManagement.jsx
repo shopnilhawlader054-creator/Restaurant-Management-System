@@ -1,4 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { foodOperation } from "../../Helpers/foodOparation";
+import { useAuth } from "../../context/AuthContext";
+import { foodOperation } from "../../Helpers/foodOparation";
 import {
   Crown,
   Utensils,
@@ -19,7 +22,9 @@ import {
 
 import { foodService } from "../../services/foodService";
 import { categoryService } from "../../services/categoryService";
+import { useAuth } from "../../context/AuthContext";
 
+const{ removeFoodFromState,foods} = useAuth()
 /* =========================================================
    REVEAL WRAPPER
 ========================================================= */

@@ -1,0 +1,29 @@
+from rest_framework import viewsets, Response, status  
+from rest_framework.permissions import IsAuthenticated  
+from common.permissions import IsAdminRole  
+from accounts.models import User  
+from apps.customers.serializers import CustomerSerializer  
+from .serializers import DashboardSerializer  
+from .selectors import dashboard_stats  
+  
+class DashboardView(viewsets.ModelViewSet):  
+    Dashboard stats view  
+    permission_classes = [IsAdminRole]  
+    queryset = User.objects.none()  
+    serializer_class = DashboardSerializer  
+    http_method_names = ['get']  
+  
+    def list(self, request):  
+        stats = dashboard_stats()  
+        serializer = DashboardSerializer(stats)  
+        return Response(serializer.data)  
+  
+    def retrieve(self, request, pk=None):  
+        if not pk:  
+            return Response({'detail': 'Customer ID is required.'}, status=status.HTTP_400_BAD_REQUEST)  
+        try:  
+            customer = User.objects.get(id=pk, role='CUSTOMER')  
+        except User.DoesNotExist:  
+            return Response({'detail': 'Customer not found.'}, status=status.HTTP_404_NOT_FOUND)  
+        serializer = CustomerSerializer(customer)  
+        return Response(serializer.data)  
