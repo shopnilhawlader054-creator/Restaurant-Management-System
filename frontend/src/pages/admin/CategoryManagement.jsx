@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
-  Crown,
   Flame,
   Plus,
   Pencil,
@@ -11,7 +10,8 @@ import {
   X,
 } from "lucide-react";
 
-import { categoryService } from "../../services/categoryService";
+import { useAuth } from "../../context/AuthContext";
+import { categoryOperation } from "../../Helpers/categoryes";
 
 /* =========================================================
    REVEAL WRAPPER
@@ -304,9 +304,12 @@ function CategoryDeleteDialog({ open, category, onClose, onConfirm, deleting, er
    MAIN COMPONENT: CategoryManagement
 ========================================================= */
 export default function CategoryManagement() {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // =========================================================
+  // useAuth — categories state + helpers
+  // =========================================================
+  const { categories, fetchCategories, removeCategoryFromState } = useAuth();
+
+  // Local UI state
   const [search, setSearch] = useState("");
 
   // Add/Edit modal
@@ -321,28 +324,6 @@ export default function CategoryManagement() {
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  const fetchCategories = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await categoryService.getAll();
-      setCategories(res.data?.results || res.data || []);
-    } catch (err) {
-      const data = err?.response?.data;
-      setError(
-        data?.detail ||
-          err?.message ||
-          "Failed to load categories. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
-
   /* ---------- Open modal ---------- */
   const openCreate = () => {
     setEditing(null);
@@ -356,28 +337,28 @@ export default function CategoryManagement() {
     setModalOpen(true);
   };
 
-  /* ---------- Save (create/update) ---------- */
+  /* ---------- Save (create/update) via categoryOperation ---------- */
   const handleSave = async ({ name }) => {
     setSaving(true);
     setFormError("");
     try {
       if (editing) {
-        // Try PATCH first (only name); fall back to PUT if needed
-        await categoryService.patch(editing.id, { name });
+        await categoryOperation({
+          action: "update",
+          id: editing.id,
+          data: { name },
+        });
       } else {
-        await categoryService.create({ name });
+        await categoryOperation({
+          action: "create",
+          data: { name },
+        });
       }
       setModalOpen(false);
       setEditing(null);
-      fetchCategories();
+      fetchCategories(); // useAuth-এর fetchCategories
     } catch (err) {
-      const data = err?.response?.data;
-      const firstKey = data && Object.keys(data)[0];
-      const msg =
-        data?.[firstKey]?.[0] ||
-        data?.detail ||
-        "Save failed. Please try again.";
-      setFormError(msg);
+      setFormError(err?.message || "Save failed. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -389,40 +370,34 @@ export default function CategoryManagement() {
     setDeleteError("");
   };
 
-  /* ---------- Delete confirm ---------- */
+  /* ---------- Delete confirm via categoryOperation ---------- */
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     setDeletingId(deleteTarget.id);
     setDeleteError("");
     try {
-      await categoryService.delete(deleteTarget.id);
+      await categoryOperation({
+        action: "delete",
+        id: deleteTarget.id,
+      });
+      removeCategoryFromState(deleteTarget.id); // useAuth-এর removeCategoryFromState
       setDeleteTarget(null);
-      fetchCategories();
     } catch (err) {
-      const data = err?.response?.data;
-      // Backend returns 400 { detail: "..." } when foods exist
-      setDeleteError(
-        data?.detail ||
-          "Cannot delete this category. It may contain foods."
-      );
+      setDeleteError(err?.message || "Delete failed. Please try again.");
     } finally {
       setDeleting(false);
       setDeletingId(null);
     }
   };
 
-  const filtered = categories.filter((c) =>
+  /* ---------- Local filtering ---------- */
+  const filtered = categories.data.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div
-      className="min-h-screen bg-[#FAF3E8] text-[#2A0808] selection:bg-[#E5B84B] selection:text-[#2A0808]"
-      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-    >
-
-
+    <div className="relative">
       {/* =========================================================
           HERO
       ========================================================= */}
@@ -485,17 +460,15 @@ export default function CategoryManagement() {
         </Reveal>
 
         {/* Fetch error */}
-        {error && (
+        {categories.error && (
           <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#8C2420]/35 bg-[#F7E8D0] px-4 py-3 text-sm text-[#6E1916]">
-            <AlertCircle className="h-4 w-4 shrink-0" /> {error}
+            <AlertCircle className="h-4 w-4 shrink-0" /> {categories.error}
           </div>
         )}
 
-        {loading ? (
-          <div className="mt-12 flex items-center justify-center text-[#6B4E46]">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading
-            categories...
-          </div>
+        {/* 🔶 LoadingState comment out — uncomment to show */}
+        {categories.loading ? (
+          null
         ) : filtered.length === 0 ? (
           <CategoryEmptyState onAdd={openCreate} />
         ) : (
@@ -507,28 +480,6 @@ export default function CategoryManagement() {
           />
         )}
       </section>
-
-      {/* =========================================================
-          FOOTER
-      ========================================================= */}
-      <footer className="bg-[#230606] text-[#E2CEB5]">
-        <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <div className="flex items-center gap-3">
-              <Crown className="h-6 w-6 text-[#E5B84B]" />
-              <span
-                className="text-lg font-bold text-[#FAF3E8]"
-                style={{ fontFamily: "'Playfair Display', serif" }}
-              >
-                RestoFlow
-              </span>
-            </div>
-            <p className="text-xs text-[#B69B84]">
-              © {new Date().getFullYear()} RestoFlow Admin. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </footer>
 
       {/* =========================================================
           MODALS

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { getAllFoods } from "../Helpers/foodOparation";
-// import { authService } from "../services/authService"; // না থাকলে import করে নিয়ো
+import { getAllCategories } from "../Helpers/categoryes";
+import { authService } from "../services/authService";
 
 export const AuthContext = createContext(null);
 
@@ -40,12 +41,22 @@ const loadAuthFromStorage = () => {
   };
 };
 
+const normalizeList = (payload) =>
+  Array.isArray(payload) ? payload : payload?.results ?? [];
+
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => loadAuthFromStorage());
   const [logoutmsg, setLogoutMsg] = useState(false);
+
   const [foods, setFoods] = useState({
     data: [],
-    loading: true,
+    loading: false,
+    error: "",
+  });
+
+  const [categories, setCategories] = useState({
+    data: [],
+    loading: false,
     error: "",
   });
 
@@ -59,8 +70,8 @@ export function AuthProvider({ children }) {
     try {
       const data = await getAllFoods();
       setFoods({
-        data,
-        loading: false, // ✅ এখানে false হবে
+        data: normalizeList(data),
+        loading: false,
         error: "",
       });
     } catch (err) {
@@ -72,16 +83,48 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // ✅ useEffect এখন AuthProvider-এর ভেতরে
+  // ========== GET ALL CATEGORY ==========
+  const fetchCategories = async () => {
+    setCategories((prev) => ({ ...prev, loading: true, error: "" }));
+    try {
+      const data = await getAllCategories();
+      setCategories({
+        data: normalizeList(data),
+        loading: false,
+        error: "",
+      });
+    } catch (err) {
+      setCategories((prev) => ({
+        ...prev,
+        loading: false,
+        error: err.message,
+      }));
+    }
+  };
+
   useEffect(() => {
+    if (!auth.access) {
+      setFoods({ data: [], loading: false, error: "" });
+      setCategories({ data: [], loading: false, error: "" });
+      return;
+    }
     fetchFoods();
-  }, []);
+    fetchCategories();
+  }, [auth.access]);
 
   // ========== REMOVE FOOD ==========
   const removeFoodFromState = (id) => {
     setFoods((prev) => ({
       ...prev,
-      data: prev.data.filter((food) => food.id !== id), // ✅ prev.data.filter
+      data: prev.data.filter((food) => food.id !== id),
+    }));
+  };
+
+  // ========== REMOVE CATEGORY ==========
+  const removeCategoryFromState = (id) => {
+    setCategories((prev) => ({
+      ...prev,
+      data: prev.data.filter((category) => category.id !== id),
     }));
   };
 
@@ -93,8 +136,12 @@ export function AuthProvider({ children }) {
     } catch (error) {
       console.error("Logout failed:", error);
     } finally {
-      localStorage.clear();
-      sessionStorage.clear();
+      localStorage.removeItem(ACCESS_KEY);
+      localStorage.removeItem(REFRESH_KEY);
+      localStorage.removeItem(USER_KEY);
+      sessionStorage.removeItem(ACCESS_KEY);
+      sessionStorage.removeItem(REFRESH_KEY);
+      sessionStorage.removeItem(USER_KEY);
       refreshAuthState();
       setLogoutMsg((prev) => !prev);
     }
@@ -108,10 +155,14 @@ export function AuthProvider({ children }) {
         refreshAuthState,
         logout,
         logoutmsg,
-        foods,               // ✅ যোগ করা হয়েছে
+        foods,
         setFoods,
-        fetchFoods,          // ✅ যোগ করা হয়েছে
-        removeFoodFromState, // ✅ যোগ করা হয়েছে
+        fetchFoods,
+        removeFoodFromState,
+        categories,
+        setCategories,
+        fetchCategories,
+        removeCategoryFromState,
       }}
     >
       {children}

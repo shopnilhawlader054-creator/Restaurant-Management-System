@@ -1,4 +1,5 @@
-from django.db.models import Count, Sum
+from decimal import Decimal
+from django.db.models import Count, DecimalField, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from apps.accounts.models import User
@@ -29,7 +30,11 @@ def dashboard_stats():
     total_sales = Order.objects.filter(
         status=Order.Status.COMPLETED
     ).aggregate(
-        total=Coalesce(Sum("total_amount"), 0)
+        total=Coalesce(
+            Sum("total_amount"),
+            Value(Decimal("0.00")),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
     )["total"]
     recent_orders = Order.objects.select_related(
         "customer"

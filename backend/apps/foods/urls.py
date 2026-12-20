@@ -4,7 +4,7 @@ from .views import FoodViewSet
 
 
 router = DefaultRouter()
-router.register(r"foods", FoodViewSet, basename="food")
+router.register(r"", FoodViewSet, basename="food")
 
 urlpatterns = [
     path("", include(router.urls)),
