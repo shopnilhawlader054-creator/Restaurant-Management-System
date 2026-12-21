@@ -105,7 +105,9 @@ export default function FoodManagement() {
     fd.append("price", String(form.price));
     fd.append("category", String(form.category));
     fd.append("is_available", form.is_available ? "true" : "false");
-    if (form.image) fd.append("image", form.image);
+    if (form.image instanceof File) {
+   fd.append("image", form.image);
+}
 
     try {
       if (editing) {
@@ -123,18 +125,14 @@ export default function FoodManagement() {
     }
   };
 
-  /* ---------- Toggle availability (PUT — পুরো object) ---------- */
+/* ---------- Toggle availability (PATCH — শুধু is_available) ---------- */
   const handleToggleAvailability = async (food) => {
     setTogglingId(food.id);
     try {
       const payload = {
-        name: food.name,
-        description: food.description || "",
-        price: food.price,
-        category: food.category || food.category_id,
         is_available: !food.is_available,
       };
-      await foodOperation({ action: "update", id: food.id, data: payload });
+      await foodOperation({ action: "patch", id: food.id, data: payload });
       fetchFoods();
     } catch (err) {
       console.error(err?.message || "Failed to update availability.");
@@ -290,6 +288,7 @@ export default function FoodManagement() {
             onToggle={handleToggleAvailability}
             deletingId={deletingId}
             togglingId={togglingId}
+         
           />
         )}
       </section>

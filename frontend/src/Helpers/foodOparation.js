@@ -4,7 +4,7 @@ import { foodService } from "../services/foodService"
 // ১. সব খাবার আনার জন্য আলাদা ফাংশন
 export async function getAllFoods() {
   try {
-    const res= await foodService.getAll()
+    const res = await foodService.getAll()
     return res.data
   } catch (err) {
     const message =
@@ -16,8 +16,8 @@ export async function getAllFoods() {
 }
 
 export async function foodOperation({ action, id, data }) {
-  // ১. update বা delete-এর আগে id আছে কি না চেক করা
-  if ((action === 'update' || action === 'delete') && !id) {
+  // ১. update, patch বা delete-এর আগে id আছে কি না চেক করা
+  if ((action === 'update' || action === 'patch' || action === 'delete') && !id) {
     throw new Error('Food ID is required for this action.')
   }
 
@@ -29,6 +29,10 @@ export async function foodOperation({ action, id, data }) {
 
     if (action === 'update') {
       return await foodService.update(id, data)
+    }
+
+    if (action === 'patch') {
+      return await foodService.patch(id, data)
     }
 
     if (action === 'delete') {

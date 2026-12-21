@@ -1,8 +1,12 @@
 import { api } from './api'
 
 export const cartService = {
-  getAll: () => api.get('/api/cart/'),
-  add: (data) => api.post('/api/cart/', data),
-  update: (id, data) => api.put('/api/cart/' + id + '/', data),
-  delete: (id) => api.delete('/api/cart/' + id + '/'),
+
+  getCart: () => api.get('/api/cart/'),
+
+  addItem: (data) => api.post('/api/cart/items/', data),
+
+  updateItem: (itemId, data) => api.patch(`/api/cart/items/${itemId}/`, data),
+
+  deleteItem: (itemId) => api.delete(`/api/cart/items/${itemId}/`),
 }

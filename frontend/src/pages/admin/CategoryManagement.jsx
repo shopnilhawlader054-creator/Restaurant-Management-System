@@ -1,320 +1,40 @@
-import React, { useEffect, useState, useRef } from "react";
-import {
-  Flame,
-  Plus,
-  Pencil,
-  Trash2,
-  Search,
-  AlertCircle,
-  Loader2,
-  X,
-} from "lucide-react";
+// src/pages/admin/CategoryManagement.jsx
+// Main page — state + API + layout
 
+import React, { useState } from "react";
+import { Flame, Plus, Search, AlertCircle } from "lucide-react";
+
+// common
+import Reveal from "../../components/common/Reveal";
+import LoadingState from "../../components/common/LoadingState";
+import Modal from "../../components/common/Modal";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
+import EmptyState from "../../components/common/EmptyState";
+import ErrorBanner from "../../components/common/ErrorBanner";
+
+// category-specific
+import CategoryTable from "../../components/category/CategoryTable";
+import CategoryForm from "../../components/category/CategoryForm";
+
+// auth + api
 import { useAuth } from "../../context/AuthContext";
 import { categoryOperation } from "../../Helpers/categoryes";
 
-/* =========================================================
-   REVEAL WRAPPER
-========================================================= */
-function Reveal({ children, delay = 0, duration = 400, className = "" }) {
-  const [visible, setVisible] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (e) => {
-        if (e[0].isIntersecting) {
-          setVisible(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, []);
-  return (
-    <div
-      ref={ref}
-      className={`transition-all ease-out ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-      } ${className}`}
-      style={{ transitionDuration: `${duration}ms`, transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* =========================================================
-   SUB-COMPONENT: CategoryEmptyState
-========================================================= */
-function CategoryEmptyState({ onAdd }) {
-  return (
-    <div className="mt-12 rounded-3xl border border-dashed border-[#E6D5BC] bg-white/60 p-10 text-center">
-      <Flame className="mx-auto h-10 w-10 text-[#E5B84B]" />
-      <p className="mt-3 text-sm text-[#6B4E46]">
-        No categories yet. Create your first category to organize your menu.
-      </p>
-      <button
-        onClick={onAdd}
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#561412] px-5 py-2.5 text-sm font-bold text-[#FAF3E8] transition hover:bg-[#3B0D0C]"
-      >
-        <Plus className="h-4 w-4" />
-        Add Category
-      </button>
-    </div>
-  );
-}
-
-/* =========================================================
-   SUB-COMPONENT: CategoryTable
-========================================================= */
-function CategoryTable({ categories, onEdit, onDelete, deletingId }) {
-  return (
-    <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((cat, index) => (
-        <Reveal key={cat.id} delay={index * 50} duration={300}>
-          <div className="group flex items-center justify-between rounded-2xl border border-[#E6D5BC] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#E5B84B] hover:shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5B84B]/15 text-[#E5B84B]">
-                <Flame className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="font-semibold text-[#2A0808]">
-                  {cat.name}
-                </span>
-                {cat.food_count != null && (
-                  <p className="text-[11px] text-[#6B4E46]">
-                    {cat.food_count} food{cat.food_count === 1 ? "" : "s"}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => onEdit(cat)}
-                className="rounded-lg p-2 text-[#6B4E46] transition hover:bg-[#FAF3E8] hover:text-[#561412]"
-                aria-label="Edit"
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => onDelete(cat)}
-                disabled={deletingId === cat.id}
-                className="rounded-lg p-2 text-[#6B4E46] transition hover:bg-[#F7E8D0] hover:text-[#B3261E] disabled:opacity-50"
-                aria-label="Delete"
-              >
-                {deletingId === cat.id ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-          </div>
-        </Reveal>
-      ))}
-    </div>
-  );
-}
-
-/* =========================================================
-   SUB-COMPONENT: CategoryForm
-========================================================= */
-function CategoryForm({ initialName = "", submitting, error, onSubmit, onCancel }) {
-  const [name, setName] = useState(initialName);
-  const [localError, setLocalError] = useState("");
-
-  useEffect(() => {
-    setName(initialName);
-    setLocalError("");
-  }, [initialName]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setLocalError("Category name is required.");
-      return;
-    }
-    setLocalError("");
-    onSubmit({ name: trimmed });
-  };
-
-  const shownError = localError || error;
-
-  return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-      <div>
-        <label className="text-xs font-bold text-[#2B0707]">
-          Category Name
-        </label>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (localError) setLocalError("");
-          }}
-          placeholder="e.g. Biryani"
-          autoFocus
-          disabled={submitting}
-          className={`mt-1.5 w-full rounded-xl border bg-white px-4 py-2.5 text-sm outline-none transition focus:ring-2 ${
-            shownError
-              ? "border-[#B3261E] focus:border-[#B3261E] focus:ring-[#B3261E]/25"
-              : "border-[#DFCBB0] focus:border-[#561412] focus:ring-[#E5B84B]/30"
-          }`}
-        />
-        {shownError && (
-          <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#B3261E]">
-            <AlertCircle className="h-3 w-3" /> {shownError}
-          </p>
-        )}
-      </div>
-
-      <div className="flex justify-end gap-2 pt-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={submitting}
-          className="rounded-full border border-[#DFCBB0] px-4 py-2 text-xs font-semibold text-[#6B4E46] hover:bg-[#FAF3E8] disabled:opacity-50"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#561412] px-4 py-2 text-xs font-bold text-[#FAF3E8] hover:bg-[#3B0D0C] disabled:opacity-50"
-        >
-          {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {submitting ? "Saving..." : "Save"}
-        </button>
-      </div>
-    </form>
-  );
-}
-
-/* =========================================================
-   SUB-COMPONENT: CategoryModal
-========================================================= */
-function CategoryModal({ open, editing, onClose, onSubmit, submitting, error }) {
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-3xl border border-[#E6D5BC] bg-[#FCF5E8] p-6 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h3
-            className="text-xl font-bold text-[#2A0808]"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            {editing ? "Edit Category" : "Add Category"}
-          </h3>
-          <button
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg p-1.5 text-[#6B4E46] hover:bg-[#FAF3E8] disabled:opacity-50"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <CategoryForm
-          initialName={editing?.name || ""}
-          submitting={submitting}
-          error={error}
-          onSubmit={onSubmit}
-          onCancel={onClose}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   SUB-COMPONENT: CategoryDeleteDialog
-========================================================= */
-function CategoryDeleteDialog({ open, category, onClose, onConfirm, deleting, error }) {
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-3xl border border-[#E6D5BC] bg-[#FCF5E8] p-6 shadow-2xl">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B3261E]/15 text-[#B3261E]">
-            <Trash2 className="h-5 w-5" />
-          </div>
-          <div className="flex-1">
-            <h3
-              className="text-lg font-bold text-[#2A0808]"
-              style={{ fontFamily: "'Playfair Display', serif" }}
-            >
-              Delete Category?
-            </h3>
-            <p className="mt-1 text-sm text-[#6B4E46]">
-              Are you sure you want to delete{" "}
-              <span className="font-semibold text-[#2A0808]">
-                "{category?.name}"
-              </span>
-              ? This action cannot be undone.
-            </p>
-            <p className="mt-2 rounded-lg bg-[#F7E8D0] px-3 py-2 text-[11px] text-[#6E1916]">
-              Note: You cannot delete a category that still contains foods.
-            </p>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#8C2420]/35 bg-[#F7E8D0] px-3.5 py-2.5 text-xs font-medium text-[#6E1916]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            disabled={deleting}
-            className="rounded-full border border-[#DFCBB0] px-4 py-2 text-xs font-semibold text-[#6B4E46] hover:bg-[#FAF3E8] disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={deleting}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#B3261E] px-4 py-2 text-xs font-bold text-[#FAF3E8] hover:bg-[#8C1D18] disabled:opacity-50"
-          >
-            {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {deleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   MAIN COMPONENT: CategoryManagement
-========================================================= */
 export default function CategoryManagement() {
   // =========================================================
   // useAuth — categories state + helpers
   // =========================================================
+  // categories = { data: [], loading: true, error: "" }
   const { categories, fetchCategories, removeCategoryFromState } = useAuth();
 
+  // =========================================================
   // Local UI state
+  // =========================================================
   const [search, setSearch] = useState("");
 
   // Add/Edit modal
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // null = create, object = edit
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -324,13 +44,18 @@ export default function CategoryManagement() {
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  /* ---------- Open modal ---------- */
+  // =========================================================
+  // Handlers
+  // =========================================================
+
+  /* ---------- Open Add modal ---------- */
   const openCreate = () => {
     setEditing(null);
     setFormError("");
     setModalOpen(true);
   };
 
+  /* ---------- Open Edit modal ---------- */
   const openEdit = (cat) => {
     setEditing(cat);
     setFormError("");
@@ -356,7 +81,7 @@ export default function CategoryManagement() {
       }
       setModalOpen(false);
       setEditing(null);
-      fetchCategories(); // useAuth-এর fetchCategories
+      fetchCategories();
     } catch (err) {
       setFormError(err?.message || "Save failed. Please try again.");
     } finally {
@@ -364,7 +89,7 @@ export default function CategoryManagement() {
     }
   };
 
-  /* ---------- Delete (open dialog) ---------- */
+  /* ---------- Open delete dialog ---------- */
   const openDelete = (cat) => {
     setDeleteTarget(cat);
     setDeleteError("");
@@ -381,7 +106,7 @@ export default function CategoryManagement() {
         action: "delete",
         id: deleteTarget.id,
       });
-      removeCategoryFromState(deleteTarget.id); // useAuth-এর removeCategoryFromState
+      removeCategoryFromState(deleteTarget.id);
       setDeleteTarget(null);
     } catch (err) {
       setDeleteError(err?.message || "Delete failed. Please try again.");
@@ -391,11 +116,16 @@ export default function CategoryManagement() {
     }
   };
 
-  /* ---------- Local filtering ---------- */
+  // =========================================================
+  // Derived data
+  // =========================================================
   const filtered = categories.data.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  // =========================================================
+  // Render
+  // =========================================================
   return (
     <div className="relative">
       {/* =========================================================
@@ -460,17 +190,18 @@ export default function CategoryManagement() {
         </Reveal>
 
         {/* Fetch error */}
-        {categories.error && (
-          <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#8C2420]/35 bg-[#F7E8D0] px-4 py-3 text-sm text-[#6E1916]">
-            <AlertCircle className="h-4 w-4 shrink-0" /> {categories.error}
-          </div>
-        )}
+        <ErrorBanner message={categories.error} className="mt-5" />
 
-        {/* 🔶 LoadingState comment out — uncomment to show */}
+        {/* Loading / Empty / List */}
         {categories.loading ? (
-          null
+          <LoadingState message="Loading categories..." />
         ) : filtered.length === 0 ? (
-          <CategoryEmptyState onAdd={openCreate} />
+          <EmptyState
+            icon={Flame}
+            message="No categories yet. Create your first category to organize your menu."
+            actionLabel="Add Category"
+            onAction={openCreate}
+          />
         ) : (
           <CategoryTable
             categories={filtered}
@@ -482,31 +213,45 @@ export default function CategoryManagement() {
       </section>
 
       {/* =========================================================
-          MODALS
+          ADD / EDIT MODAL
       ========================================================= */}
-      <CategoryModal
+      <Modal
         open={modalOpen}
-        editing={editing}
+        title={editing ? "Edit Category" : "Add Category"}
         onClose={() => {
           setModalOpen(false);
           setEditing(null);
         }}
-        onSubmit={handleSave}
-        submitting={saving}
-        error={formError}
-      />
+      >
+        <CategoryForm
+          initialName={editing?.name || ""}
+          submitting={saving}
+          error={formError}
+          onSubmit={handleSave}
+          onCancel={() => {
+            setModalOpen(false);
+            setEditing(null);
+          }}
+        />
+      </Modal>
 
-      <CategoryDeleteDialog
+      {/* =========================================================
+          DELETE CONFIRM DIALOG
+      ========================================================= */}
+      <ConfirmDialog
         open={Boolean(deleteTarget)}
-        category={deleteTarget}
+        title="Delete Category?"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? This action cannot be undone.`}
+        note="Note: You cannot delete a category that still contains foods."
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
         onClose={() => {
           if (!deleting) {
             setDeleteTarget(null);
             setDeleteError("");
           }
         }}
-        onConfirm={confirmDelete}
-        deleting={deleting}
+        loading={deleting}
         error={deleteError}
       />
     </div>

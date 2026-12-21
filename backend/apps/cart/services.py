@@ -81,7 +81,7 @@ def remove_item(user, item_id):
 
 def calculate_totals(cart):
     """Calculate subtotal and total from current food prices in DB."""
-    items = cart.items.select_related('food').all()
+    items = cart
     subtotal = Decimal('0.00')
     unavailable_items = []
 
@@ -98,5 +98,5 @@ def calculate_totals(cart):
     return {
         'subtotal': subtotal,
         'total': total,
-        'unavailable_items':unavailable_items,
+        'has_unavailable_items':unavailable_items,
     }
