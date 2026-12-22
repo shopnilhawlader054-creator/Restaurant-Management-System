@@ -14,12 +14,7 @@ class CartView(APIView):
 
     def get(self, request):
         cart = get_or_create_cart(request.user)
-        items = (
-       CartItem.objects
-       .select_related('cart', 'food')
-        .filter(cart=cart)
-)
-        serializer = CartSerializer(items, context={'request': request})
+        serializer = CartSerializer(cart, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 

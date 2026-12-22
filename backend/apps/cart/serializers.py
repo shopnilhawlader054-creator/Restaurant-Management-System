@@ -46,9 +46,10 @@ class CartItemSerializer(serializers.ModelSerializer):
         price = obj.food.price if obj.food else Decimal('0.00')
         return str((price * obj.quantity).quantize(Decimal('0.01')))
 
+
 class CartSerializer(serializers.ModelSerializer):
     """Read-only cart serializer with items, subtotal, total, has_unavailable_items."""
-    items = CartItemSerializer( many=True, read_only=True)
+    items = CartItemSerializer(many=True, read_only=True)
     subtotal = serializers.SerializerMethodField(read_only=True)
     total = serializers.SerializerMethodField(read_only=True)
     has_unavailable_items = serializers.SerializerMethodField(read_only=True)

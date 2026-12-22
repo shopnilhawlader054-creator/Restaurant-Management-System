@@ -57,7 +57,7 @@ def update_quantity(user, item_id, quantity):
         raise CartError("Quantity must be at least 1.")
 
     try:
-        item = CartItem.get(
+        item = CartItem.objects.get(
             pk=item_id, cart__user=user
         )
     except CartItem.DoesNotExist:
@@ -81,7 +81,7 @@ def remove_item(user, item_id):
 
 def calculate_totals(cart):
     """Calculate subtotal and total from current food prices in DB."""
-    items = cart
+    items = cart.items.select_related('food')
     subtotal = Decimal('0.00')
     unavailable_items = []
 

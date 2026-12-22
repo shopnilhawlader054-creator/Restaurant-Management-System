@@ -22,7 +22,7 @@ const normalizeCart = (payload) => {
   //     items: payload,
   //   };
   // }
-
+ console.log("Cart subtotal:", payload.subtotal?? []);
 
   return {
     id: payload.id ?? null,
@@ -48,6 +48,7 @@ const fetchCart = async () => {
     setCart((prev) => ({ ...prev, loading: true, error: "" }));
     try {
       const data = await getCartData();
+      // console.log("Fetched cart data:", data.items);
       setCart((prev) => ({
         ...prev,
         data: normalizeCart(data),

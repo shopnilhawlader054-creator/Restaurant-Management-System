@@ -66,7 +66,6 @@ export default function FoodMenu() {
     });
 
     const sorted = [...list];
-    if (sortBy === "rating") sorted.sort((a, b) => b.rating - a.rating);
     if (sortBy === "price-asc") sorted.sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") sorted.sort((a, b) => b.price - a.price);
     return sorted;

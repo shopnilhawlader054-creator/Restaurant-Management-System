@@ -5,8 +5,8 @@ import React, { useState } from "react";
 import { ShoppingCart, ArrowRight } from "lucide-react";
 
 import CartHeader from "../../components/common/carts/CartHeader";
-import CartItemsSection from "../../components/common/carts/CartHeader";
-import OrderSummary from "../../components/common/carts/CartHeader";
+import CartItemsSection from "../../components/common/carts/CartItemsSection";
+import OrderSummary from "../../components/common/carts/OrderSummary";
 import LoadingState from "../../components/common/LoadingState";
 import ErrorBanner from "../../components/common/ErrorBanner";
 import EmptyState from "../../components/common/EmptyState";
