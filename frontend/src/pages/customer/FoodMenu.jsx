@@ -28,7 +28,7 @@ const ALL_CATEGORY = { id: "all", name: "All Menu" };
 
 export default function FoodMenu() {
   const navigate = useNavigate();
-  const { foods, categories, auth } = useAuth();
+  const { foods, categories, auth} = useAuth();
   const { fetchCart } = useCart();
 
   // Filter state
@@ -115,7 +115,10 @@ export default function FoodMenu() {
     setSelectedCategory("all");
     setSortBy("recommended");
   };
-
+function productDetails(id){
+  targeturl = `/orders/${id}`
+  navigate(targeturl)
+}
   return (
     <div className="relative">
       {/* Toast */}
@@ -161,6 +164,7 @@ export default function FoodMenu() {
         ) : (
           <MenuGrid
             foods={visibleFoods}
+            productDetails={productDetails}
             quantities={quantities}
             onQuantityChange={handleQuantityChange}
             onAddToCart={handleAddToCart}

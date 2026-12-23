@@ -1,4 +1,4 @@
-import {cartService} from '../Services/cartService.js'
+import { cartService } from "../services/cartService"
 // কার্ট লোড করার ফাংশন
 export async function getCartData() {
   try {

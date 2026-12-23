@@ -36,11 +36,12 @@ class CartItemSerializer(serializers.ModelSerializer):
     food_name = serializers.CharField(source='food.name', read_only=True)
     food_price = serializers.DecimalField(source='food.price', max_digits=10, decimal_places=2, read_only=True)
     is_available = serializers.BooleanField(source='food.is_available', read_only=True)
+    food_image_url = serializers.ImageField(source='food.image', read_only=True, allow_null=True)
     subtotal = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = CartItem
-        fields = ('id', 'food_id', 'food_name', 'food_price', 'quantity', 'is_available', 'subtotal')
+        fields = ('id', 'food_id', 'food_name', 'food_price', 'quantity', 'is_available', 'food_image_url', 'subtotal')
 
     def get_subtotal(self, obj):
         price = obj.food.price if obj.food else Decimal('0.00')

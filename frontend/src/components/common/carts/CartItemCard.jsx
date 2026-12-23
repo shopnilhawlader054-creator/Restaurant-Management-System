@@ -1,7 +1,7 @@
 // src/components/cart/CartItemCard.jsx
 // একটি cart item card
 // Props:
-//   item            (object)   — { id, food_id, food_name, food_price, quantity, is_available, subtotal }
+//   item            (object)   — { id, food_id, food_name, food_price, food_image, image, quantity, is_available, subtotal }
 //   quantity        (string|number) — input value (quantities[item.id] ?? item.quantity)
 //   onQuantityChange (function) — (itemId, value) => ...
 //   onQuantityBlur  (function) — (item) => ...
@@ -22,14 +22,34 @@ export default function CartItemCard({
   onRemove,
   updating,
   removing,
+  imageSrc,
 }) {
-  return (
-    <div className="group rounded-3xl border border-[#E6D5BC] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        {/* Food Image (fallback icon) */}
-        <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#561412] to-[#2A0808] text-[#E5B84B]/70 sm:h-28 sm:w-28">
-          {/* image না থাকলে icon */}
-          <span className="text-4xl">🍽️</span>
+
+
+
+return (
+  <div className="group rounded-3xl border border-[#E6D5BC] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      {/* Food Image (fallback icon) */}
+      <div className="flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#561412] to-[#2A0808] text-[#E5B84B]/70 sm:h-28 sm:w-28">
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt={item.food_name}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                const fallback = e.currentTarget.nextElementSibling;
+                if (fallback) fallback.style.display = "inline";
+              }}
+              className="h-full w-full object-cover"
+            />
+          ) : null}
+          <span
+            style={{ display: imageSrc ? "none" : "inline" }}
+            className="text-4xl"
+          >
+            🍽️
+          </span>
         </div>
 
         {/* Food Information */}

@@ -9,4 +9,5 @@ export const cartService = {
   updateItem: (itemId, data) => api.patch(`/api/cart/items/${itemId}/`, data),
 
   deleteItem: (itemId) => api.delete(`/api/cart/items/${itemId}/`),
+  clearCart: () => api.delete('/api/cart/clear/'),
 }

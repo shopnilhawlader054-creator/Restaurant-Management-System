@@ -15,7 +15,10 @@ import React from "react";
 import { ArrowLeft } from "lucide-react";
 import CartItemCard from "./CartItemCard";
 
+
 export default function CartItemsSection({
+  clearCartLoading,
+  clearCart,
   items,
   quantities,
   onQuantityChange,
@@ -26,6 +29,7 @@ export default function CartItemsSection({
   removingId,
   onContinueShopping,
 }) {
+
   return (
     <section className="space-y-5 lg:col-span-8">
       {/* Section Header */}
@@ -37,12 +41,14 @@ export default function CartItemsSection({
           </span>
         </h2>
 
-        {/* Clear Cart — UI-only (কাজ করবে না) */}
+  
         <button
           type="button"
+          disabled={clearCartLoading}
+          onClick={() => clearCart()}
           className="text-xs font-semibold text-[#A52A2A] transition hover:underline"
         >
-          Clear Cart
+          {clearCartLoading ? "Clearing..." : "Clear Cart"}
         </button>
       </div>
 
@@ -51,6 +57,7 @@ export default function CartItemsSection({
         <CartItemCard
           key={item.id}
           item={item}
+          imageSrc={item.food_image_url} // Assuming you added food_image_url in the serializer
           quantity={quantities[item.id] ?? item.quantity}
           onQuantityChange={onQuantityChange}
           onQuantityBlur={onQuantityBlur}

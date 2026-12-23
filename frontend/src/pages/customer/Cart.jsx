@@ -2,7 +2,7 @@
 // Main Cart page — state + API + layout
 
 import React, { useState } from "react";
-import { ShoppingCart, ArrowRight } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 import CartHeader from "../../components/common/carts/CartHeader";
 import CartItemsSection from "../../components/common/carts/CartItemsSection";
@@ -10,6 +10,7 @@ import OrderSummary from "../../components/common/carts/OrderSummary";
 import LoadingState from "../../components/common/LoadingState";
 import ErrorBanner from "../../components/common/ErrorBanner";
 import EmptyState from "../../components/common/EmptyState";
+import { cartService } from "../../services/cartService";
 
 import { useCart } from "../../context/CartContext";
 import { cartOperation } from "../../Helpers/cartOparation";
@@ -31,6 +32,10 @@ export default function Cart() {
   const [updatingId, setUpdatingId] = useState(null);
   const [removingId, setRemovingId] = useState(null);
   const [actionError, setActionError] = useState("");
+  const [clearcart, setClearCart] = useState({
+    error: "",
+    loading: false,
+  });
 
   // =========================================================
   // Handlers
@@ -112,6 +117,23 @@ export default function Cart() {
     navigate("/menu");
   };
 
+  // ========= CLEAR CART ===========
+  async function clearCart() {
+    try {
+      setClearCart((prev) => ({ ...prev, loading: true, error: "" }));
+      await cartService.clearCart();
+      await fetchCart(); // ব্যাকএন্ডের সাথে sync রাখতে চাইলে
+    } catch (error) {
+      console.error("Failed to clear cart:", error);
+      setClearCart((prev) => ({
+        ...prev,
+        error: error?.message || "Failed to clear cart.",
+      }));
+    } finally {
+      setClearCart((prev) => ({ ...prev, loading: false }));
+    }
+  }
+
   // =========================================================
   // Render
   // =========================================================
@@ -131,8 +153,12 @@ export default function Cart() {
               <ErrorBanner message={actionError} className="mb-5" />
             )}
 
+            {clearcart.error && (
+              <ErrorBanner message={clearcart.error} className="mb-5" />
+            )}
+
             {/* Empty cart */}
-            {(!cart.data?.items || cart.data.items.length === 0) ? (
+            {!cart.data?.items || cart.data.items.length === 0 ? (
               <EmptyState
                 icon={ShoppingCart}
                 message="Your Cart is Empty. Looks like you haven't added any delicious food yet."
@@ -151,6 +177,8 @@ export default function Cart() {
                   onRemove={handleRemove}
                   updatingId={updatingId}
                   removingId={removingId}
+                  clearCart={clearCart}
+                  clearCartLoading={clearcart.loading}
                   onContinueShopping={handleContinueShopping}
                 />
 

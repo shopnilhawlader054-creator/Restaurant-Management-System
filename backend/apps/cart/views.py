@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -88,3 +89,26 @@ class CartItemDetailView(APIView):
         # cart = get_or_create_cart(request.user)
         # cart_serializer = CartSerializer(cart, context={'request': request})
         return Response(status=status.HTTP_200_OK)
+
+class CartClearView(APIView):
+    permission_classes = [IsCustomerRole]
+
+    def delete(self, request):
+        cart = get_or_create_cart(request.user)
+        try:
+            items = CartItem.objects.filter(cart=cart)
+            if not items.exists():
+                return Response(
+                    {"detail": "Cart is already empty."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        except Exception:
+            return Response(
+                {"detail": "Could not clear cart."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            items.delete()
+
+        return Response( status=status.HTTP_200_OK)

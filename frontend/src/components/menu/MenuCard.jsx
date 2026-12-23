@@ -12,6 +12,7 @@ import { Star, Minus, Plus, ShoppingCart, ArrowRight, Loader2 } from "lucide-rea
 import MenuImage from "./MenuImage";
 
 export default function MenuCard({
+  productDetails,
   food,
   quantity = 1,
   onQuantityChange,
@@ -122,7 +123,7 @@ export default function MenuCard({
         {/* View Details — static (এখনো কাজ করবে না) */}
         <button
           type="button"
-          disabled
+          onClick={() => productDetails(food.id)}
           className="mt-3 inline-flex cursor-default items-center gap-1.5 self-start text-xs font-semibold text-[#6E1916] opacity-70"
         >
           <span>View Details</span>

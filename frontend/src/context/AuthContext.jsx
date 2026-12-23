@@ -47,6 +47,7 @@ const normalizeList = (payload) =>
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => loadAuthFromStorage());
   const [logoutmsg, setLogoutMsg] = useState(false);
+  const [productDetailsData, setProductDetailsData] = useState(null);
 
   const [foods, setFoods] = useState({
     data: [],
@@ -127,6 +128,10 @@ export function AuthProvider({ children }) {
       data: prev.data.filter((category) => category.id !== id),
     }));
   };
+function productDetails(id) {
+  setProductDetailsData(null);
+  setProductDetailsData(foods.data.find((food) => food.id === id));
+}
 
   const logout = async () => {
     try {
@@ -159,6 +164,8 @@ export function AuthProvider({ children }) {
         setFoods,
         fetchFoods,
         removeFoodFromState,
+        productDetailsData,
+        productDetails,
         categories,
         setCategories,
         fetchCategories,
