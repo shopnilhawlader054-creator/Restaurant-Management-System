@@ -39,7 +39,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         if self.action == 'list':
             return OrderListSerializer
         if self.action == 'create':
-            return PlaceOrderSerializer #only method chack
+            return PlaceOrderSerializer
         if self.action == 'retrieve':
             return OrderDetailSerializer
         if self.action == 'partial_update':

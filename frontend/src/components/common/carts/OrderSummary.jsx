@@ -1,13 +1,18 @@
 // src/components/cart/OrderSummary.jsx
-// Subtotal, Total, Checkout (UI-only), Security
+// Subtotal, Total, Checkout button → /checkout, Security
 // Props:
 //   subtotal  (string|number)
 //   total     (string|number)
 
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, ShieldCheck, Tag } from "lucide-react";
+import { useCart } from "../../../context/CartContext";
 
 export default function OrderSummary({ subtotal, total }) {
+  const navigate = useNavigate();
+
+
   return (
     <aside className="lg:sticky lg:top-6 lg:col-span-4">
       <div className="overflow-hidden rounded-3xl bg-[#4E1210] text-[#FAF3E8] shadow-xl">
@@ -45,9 +50,10 @@ export default function OrderSummary({ subtotal, total }) {
             </span>
           </div>
 
-          {/* Checkout Button — UI-only (কাজ করবে না) */}
+          {/* Checkout Button → /checkout */}
           <button
             type="button"
+            onClick={() => navigate("/checkout")}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#E5B84B] px-5 py-4 text-sm font-extrabold text-[#2A0808] shadow-lg transition duration-300 hover:bg-[#f2ca63] active:scale-95"
           >
             Proceed to Checkout

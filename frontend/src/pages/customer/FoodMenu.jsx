@@ -116,7 +116,7 @@ export default function FoodMenu() {
     setSortBy("recommended");
   };
 function productDetails(id){
-  targeturl = `/orders/${id}`
+ const targeturl = `/food/${id}`
   navigate(targeturl)
 }
   return (

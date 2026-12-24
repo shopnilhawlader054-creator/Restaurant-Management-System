@@ -36,7 +36,7 @@ function AppRoutes() {
       <Route element={<CustomerLayout />}>
         <Route index element={<Home />} />
         <Route path="menu" element={<FoodMenu />} />
-        <Route path="food" element={<FoodDetails />} />
+        <Route path="food/:id" element={<FoodDetails />} />
 
 
          
@@ -70,3 +70,18 @@ function AppRoutes() {
 }
 
 export default AppRoutes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

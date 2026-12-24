@@ -76,9 +76,7 @@ function logouts (){
               <NavLink to="/menu" className={navLinkClasses}>
                 Menu
               </NavLink>
-              <NavLink to="/orders" className={navLinkClasses}>
-                Orders
-              </NavLink>
+           
             </>
           )}
 

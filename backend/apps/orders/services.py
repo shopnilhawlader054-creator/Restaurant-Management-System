@@ -44,6 +44,7 @@ def place_order(user, payment_method: str):
     """
     # Step 1: Find user's cart (lock to avoid race condition)
     try:
+        # চেকআউটের সময় একই ইউজারের কার্টে একসাথে দুইটা রিকোয়েস্ট পড়লে ডাবল অর্ডার/রেস কন্ডিশন ঠেকাতে রো-টা লক করে
         cart = Cart.objects.select_for_update().get(user=user)
     except Cart.DoesNotExist:
         raise ValidationError({'detail': 'Cart is empty'})
@@ -56,10 +57,10 @@ def place_order(user, payment_method: str):
     totals = calculate_totals(cart)
 
     # Step 4: Cancel order + error message if unavailable food exists
-    if totals['unavailable_items']:
+    if totals['has_unavailable_items']:
         raise ValidationError({
             'detail': 'Some foods are not available',
-            'unavailable_items': totals['unavailable_items'],
+            'has_unavailable_items': totals['has_unavailable_items'],
         })
 
     # Step 5: Create Order (PENDING status)
@@ -84,6 +85,7 @@ def place_order(user, payment_method: str):
                 subtotal=unit_price * item.quantity,
             )
         )
+    # লুপে আলাদা save() না করে, সব OrderItem একবারে ডাটাবেজে সেভ করে (১টা INSERT কুয়েরিতে)
     OrderItem.objects.bulk_create(order_items)
 
     # Step 7: Create Payment
