@@ -38,9 +38,29 @@ class OrderDetailSerializer(serializers.ModelSerializer):
 
 class PlaceOrderSerializer(serializers.Serializer):
     """
-    Only accepts payment_method. Client-provided price/total/status/customer are ignored.
+    Accepts checkout details and payment_method.
+    Client-provided price/total/status/customer are ignored.
     """
     payment_method = serializers.ChoiceField(choices=Payment.Method.choices)
+    name = serializers.CharField(max_length=150, trim_whitespace=True)
+    phone = serializers.CharField(max_length=20, trim_whitespace=True)
+    address = serializers.CharField(trim_whitespace=True)
+
+    def validate_name(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Name cannot be empty.")
+        return value.strip()
+
+    def validate_phone(self, value):
+        cleaned = value.strip()
+        if not cleaned.isdigit() or len(cleaned) != 11:
+            raise serializers.ValidationError("Phone number must be exactly 11 digits.")
+        return cleaned
+
+    def validate_address(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Address cannot be empty.")
+        return value.strip()
 
 
 class OrderStatusSerializer(serializers.ModelSerializer):

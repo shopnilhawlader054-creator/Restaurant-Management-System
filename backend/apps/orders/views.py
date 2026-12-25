@@ -58,11 +58,12 @@ class OrderViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        
 
         try:
             order = place_order(
                 user=request.user,
-                payment_method=serializer.validated_data['payment_method'],
+                order_data=serializer.validated_data,
             )
         except ValidationError as exc:
             raise exc
@@ -84,7 +85,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
     """
     queryset = Payment.objects.select_related('order__customer').all()
     serializer_class = PaymentSerializer
-    permission_classes = [IsAdminRole, IsAuthenticated]
+    permission_classes = [IsAdminRole()]
 
     def partial_update(self, request, pk=None):
         try:

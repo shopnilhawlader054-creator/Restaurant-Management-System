@@ -1,7 +1,6 @@
 from django.db import models
 from django.db.models import Q
 
-
 class Order(models.Model):
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
@@ -17,6 +16,9 @@ class Order(models.Model):
         on_delete=models.PROTECT,
         related_name='orders',
     )
+    name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=20)
+    address = models.TextField()
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(
         max_length=20,

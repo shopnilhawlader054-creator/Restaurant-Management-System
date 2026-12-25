@@ -28,7 +28,7 @@ def generate_order_number() -> str:
 
 
 @transaction.atomic
-def place_order(user, payment_method: str):
+def place_order(user, order_data):
     """
     Creates order from cart.
 
@@ -67,6 +67,9 @@ def place_order(user, payment_method: str):
     order = Order.objects.create(
         order_number=generate_order_number(),
         customer=user,
+        name = order_data['name'],
+        phone = order_data['phone'],
+        address = order_data['address'],
         total_amount=totals['total'],
         status=Order.Status.PENDING,
     )
@@ -89,6 +92,7 @@ def place_order(user, payment_method: str):
     OrderItem.objects.bulk_create(order_items)
 
     # Step 7: Create Payment
+    payment_method = order_data['payment_method']
     valid_statuses = [choice[0] for choice in Payment.Method.choices]
     if payment_method not in valid_statuses:
         raise ValidationError({
