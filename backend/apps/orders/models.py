@@ -16,9 +16,6 @@ class Order(models.Model):
         on_delete=models.PROTECT,
         related_name='orders',
     )
-    name = models.CharField(max_length=150)
-    phone = models.CharField(max_length=20)
-    address = models.TextField()
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(
         max_length=20,
@@ -59,6 +56,7 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    food_image_url = models.CharField(max_length=500, null=True, blank=True, default="")
 
     class Meta:
         constraints = [

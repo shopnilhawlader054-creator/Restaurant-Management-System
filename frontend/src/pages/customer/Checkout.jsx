@@ -1,175 +1,165 @@
 // src/pages/customer/Checkout.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Truck, CreditCard, Wallet, Loader2 } from "lucide-react";
+import { ArrowLeft, Utensils } from "lucide-react";
 
-import Modal from "../../components/common/Modal";
-import { orderService } from "../../services/orderService";
+import ErrorBanner from "../../components/common/ErrorBanner";
+import LoadingState from "../../components/common/LoadingState";
+import OrderSummary from "../../components/common/carts/OrderSummary";
+import PaymentMethodSelector from "../../components/common/checkout/PaymentMethodSelector";
+import UnavailableItemsModal from "../../components/common/checkout/UnavailableItemsModal";
+
 import { useCart } from "../../context/CartContext";
-
-const PAYMENT_METHODS = [
-  {
-    value: "CASH",
-    label: "Cash",
-    description: "Pay when your food arrives.",
-    icon: Truck,
-  },
-  {
-    value: "CARD",
-    label: "Card",
-    description: "Pay with credit or debit card.",
-    icon: CreditCard,
-  },
-  {
-    value: "MOBILE_BANKING",
-    label: "Mobile Banking",
-    description: "bKash / Nagad",
-    icon: Wallet,
-  },
-];
+import { orderOperation } from "../../Helpers/orderOperation";
+import { cartOperation } from "../../Helpers/cartOparation";
 
 export default function Checkout() {
   const navigate = useNavigate();
+  const { cart, fetchCart } = useCart();
 
-  const [selectedMethod, setSelectedMethod] = useState(null);
+  const cartItems = cart.data?.items ?? [];
+  const subtotal = cart.data?.subtotal ?? "0.00";
+  const total = cart.data?.total ?? "0.00";
+  const cartUnavailable = cart.data?.has_unavailable_items ?? [];
+
+  const [paymentMethod, setPaymentMethod] = useState("CASH");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const [apiError, setApiError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalTitle, setModalTitle] = useState("Order Failed");
-  const [modalMessage, setModalMessage] = useState("");
   const [unavailableItems, setUnavailableItems] = useState([]);
+  const [removingId, setRemovingId] = useState(null);
+  const [removeError, setRemoveError] = useState("");
 
-    const {fetchCart} = useCart();
+  // কার্টে unavailable থাকলে Modal দেখাও
+  useEffect(() => {
+    if (cartUnavailable.length > 0) {
+      setUnavailableItems(cartUnavailable);
+      setModalOpen(true);
+    }
+  }, [cartUnavailable]);
 
-  const handlePaymentClick = async (method) => {
-    if (isSubmitting) return;
+  const handlePlaceOrder = async (e) => {
+    e?.preventDefault?.();
 
-    setSelectedMethod(method);
+    if (!cartItems?.length) return;
+
     setIsSubmitting(true);
+    setApiError("");
 
     try {
-      await orderService.create({ payment_method: method });
-      fetchCart(); // Clear the cart after successful order
+      await orderOperation({
+        action: "create",
+        data: {
+          payment_method: paymentMethod,
+        },
+      });
 
-      // সফল → হোমে
+      await fetchCart();
       navigate("/");
     } catch (err) {
-      // Backend error handle
-      setModalTitle("Order Failed");
-      setModalMessage(err?.detail || "Something went wrong. Please try again.");
-
-      if (Array.isArray(err?.has_unavailable_items) && err.has_unavailable_items.length > 0) {
+      if (err.has_unavailable_items?.length) {
         setUnavailableItems(err.has_unavailable_items);
+        setModalOpen(true);
       } else {
-        setUnavailableItems([]);
+        setApiError(err.message || "Something went wrong. Please try again.");
       }
-
-      setModalOpen(true);
     } finally {
       setIsSubmitting(false);
-      setSelectedMethod(null);
     }
   };
 
-  const closeModal = () => {
-    setModalOpen(false);
-    setModalMessage("");
-    setUnavailableItems([]);
+  // Unavailable আইটেম রিমুভ
+  const handleRemoveUnavailable = async (item) => {
+    if (!item?.id) return;
+
+    setRemovingId(item.id);
+    setRemoveError("");
+    try {
+      await cartOperation({ action: "delete", itemId: item.id });
+      await fetchCart();
+    } catch (err) {
+      setRemoveError(err.message || "Failed to remove item.");
+    } finally {
+      setRemovingId(null);
+    }
   };
+
+  if (cart.loading) {
+    return (
+      <div className="min-h-screen bg-[#FAF3E8]">
+        <LoadingState message="Loading checkout..." />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF3E8]">
-      <main className="mx-auto max-w-3xl px-5 py-12 lg:px-8 lg:py-16">
+      <main className="mx-auto max-w-5xl px-5 py-10 lg:px-8 lg:py-14">
+        {/* Back */}
+        <button
+          type="button"
+          onClick={() => navigate("/cart")}
+          className="mb-7 flex items-center gap-2 text-sm font-semibold text-[#6E1916] transition hover:text-[#B88625]"
+        >
+          <ArrowLeft size={17} />
+          Back to Cart
+        </button>
+
         {/* Heading */}
-        <div className="mb-10 text-center">
-          <span className="mb-3 inline-block text-xs font-bold uppercase tracking-[3px] text-[#B88625]">
+        <div className="mb-10">
+          <span className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[3px] text-[#B88625]">
+            <Utensils size={15} />
             Almost There
           </span>
           <h1
             className="text-4xl font-bold text-[#230606] sm:text-5xl"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
-            Choose Payment Method
+            Complete Your Order
           </h1>
-          <p className="mt-3 text-sm text-[#8C7166]">
-            Select how you'd like to pay to confirm your order.
+          <p className="mt-3 max-w-xl text-sm leading-7 text-[#8C7166]">
+            Choose your payment method to confirm the order.
           </p>
         </div>
 
-        {/* Payment Method Cards */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          {PAYMENT_METHODS.map((method) => {
-            const Icon = method.icon;
-            const isActive = selectedMethod === method.value;
-            const disabled = isSubmitting;
+        {apiError && <ErrorBanner message={apiError} className="mb-5" />}
 
-            return (
-              <button
-                key={method.value}
-                type="button"
-                onClick={() => handlePaymentClick(method.value)}
-                disabled={disabled}
-                className={`group flex flex-col items-center rounded-3xl border-2 bg-white p-6 text-center shadow-sm transition ${
-                  isActive
-                    ? "border-[#B88625] bg-[#FFFBF2]"
-                    : "border-[#E6D5BC] hover:border-[#D4A843] hover:shadow-md"
-                } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F8EEDB] text-[#8B251B]">
-                  {isActive ? (
-                    <Loader2 size={26} className="animate-spin" />
-                  ) : (
-                    <Icon size={26} />
-                  )}
-                </div>
+        <form onSubmit={handlePlaceOrder}>
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            {/* Left Column: Payment Method */}
+            <div className="lg:col-span-8">
+              <PaymentMethodSelector
+                paymentMethod={paymentMethod}
+                onChange={setPaymentMethod}
+              />
+            </div>
 
-                <h3
-                  className="mt-4 text-lg font-bold text-[#230606]"
-                  style={{ fontFamily: "'Playfair Display', serif" }}
-                >
-                  {method.label}
-                </h3>
-
-                <p className="mt-1 text-xs text-[#9B8276]">
-                  {method.description}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+            {/* Right Column: Order Summary */}
+            <div className="lg:col-span-4">
+              <OrderSummary
+                subtotal={subtotal}
+                total={total}
+                buttonLabel="Place Order"
+                onButtonClick={handlePlaceOrder}
+                disabled={!cartItems.length || isSubmitting}
+              />
+            </div>
+          </div>
+        </form>
       </main>
 
-      {/* Error Modal */}
-      <Modal
+      {/* Unavailable Items Modal */}
+      <UnavailableItemsModal
         open={modalOpen}
-        title={modalTitle}
-        onClose={closeModal}
-      >
-        <div className="mt-4 space-y-4">
-          <p className="text-sm leading-7 text-[#6B4E46]">{modalMessage}</p>
-
-          {unavailableItems.length > 0 && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-red-700">
-                Unavailable Items
-              </p>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
-                {unavailableItems.map((name, index) => (
-                  <li key={index}>{name}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={closeModal}
-            className="w-full rounded-xl bg-[#6E1916] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#4E1210]"
-          >
-            Close
-          </button>
-        </div>
-      </Modal>
+        items={unavailableItems}
+        onClose={() => setModalOpen(false)}
+        onGoToCart={() => {
+          setModalOpen(false);
+          navigate("/cart");
+        }}
+        onRemove={handleRemoveUnavailable}
+        removingId={removingId}
+      />
     </div>
   );
 }

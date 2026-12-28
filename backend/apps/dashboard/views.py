@@ -15,6 +15,7 @@ class DashboardView(viewsets.ViewSet):
 
     def list(self, request):
         stats = dashboard_stats()
+        print(stats)
         serializer = DashboardSerializer(stats)
         return Response(serializer.data)
 

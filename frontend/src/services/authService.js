@@ -5,4 +5,5 @@ export const authService = {
   logout: () => api.post('/api/accounts/logout/'),
   register: (data) => api.post('/api/accounts/register/', data),
   getProfile: () => api.get('/api/accounts/auth/me/'),
+  refreshToken: (refresh) => api.post('/api/accounts/token/refresh/', { refresh }),
 }

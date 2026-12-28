@@ -1,17 +1,33 @@
 // src/components/cart/OrderSummary.jsx
-// Subtotal, Total, Checkout button → /checkout, Security
+// Subtotal, Total, action button, Security
 // Props:
-//   subtotal  (string|number)
-//   total     (string|number)
+//   subtotal      (string|number)
+//   total         (string|number)
+//   buttonLabel   (string)   — ডিফল্ট "Proceed to Checkout"
+//   onButtonClick (function) — না দিলে navigate("/checkout")
+//   disabled      (boolean)  — ডিফল্ট false
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, ShieldCheck, Tag } from "lucide-react";
-import { useCart } from "../../../context/CartContext";
 
-export default function OrderSummary({ subtotal, total }) {
+export default function OrderSummary({
+  subtotal,
+  total,
+  buttonLabel = "Proceed to Checkout",
+  onButtonClick,
+  disabled = false,
+}) {
   const navigate = useNavigate();
 
+  const handleClick = () => {
+    if (disabled) return;
+    if (onButtonClick) {
+      onButtonClick();
+    } else {
+      navigate("/checkout");
+    }
+  };
 
   return (
     <aside className="lg:sticky lg:top-6 lg:col-span-4">
@@ -50,20 +66,25 @@ export default function OrderSummary({ subtotal, total }) {
             </span>
           </div>
 
-          {/* Checkout Button → /checkout */}
+          {/* Action Button */}
           <button
             type="button"
-            onClick={() => navigate("/checkout")}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#E5B84B] px-5 py-4 text-sm font-extrabold text-[#2A0808] shadow-lg transition duration-300 hover:bg-[#f2ca63] active:scale-95"
+            onClick={handleClick}
+            disabled={disabled}
+            className={`flex w-full items-center justify-center gap-2 rounded-full bg-[#E5B84B] px-5 py-4 text-sm font-extrabold text-[#2A0808] shadow-lg transition duration-300 ${
+              disabled
+                ? "cursor-not-allowed opacity-50"
+                : "hover:bg-[#f2ca63] active:scale-95"
+            }`}
           >
-            Proceed to Checkout
+            {buttonLabel}
             <ArrowRight className="h-4 w-4" />
           </button>
 
           {/* Security Info */}
           <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[#E2CEB5]">
             <ShieldCheck className="h-4 w-4 text-[#E5B84B]" />
-            Secure & Easy Ordering
+            Secure &amp; Easy Ordering
           </div>
         </div>
       </div>

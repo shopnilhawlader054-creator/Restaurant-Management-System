@@ -4,7 +4,7 @@ from .views import TableViewSet
 
 
 router = DefaultRouter()
-router.register(r"tables", TableViewSet, basename="table")
+router.register(r"", TableViewSet, basename="table")
 
 urlpatterns = [
     path("", include(router.urls)),

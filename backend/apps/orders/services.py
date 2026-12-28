@@ -67,9 +67,6 @@ def place_order(user, order_data):
     order = Order.objects.create(
         order_number=generate_order_number(),
         customer=user,
-        name = order_data['name'],
-        phone = order_data['phone'],
-        address = order_data['address'],
         total_amount=totals['total'],
         status=Order.Status.PENDING,
     )
@@ -82,6 +79,7 @@ def place_order(user, order_data):
             OrderItem(
                 order=order,
                 food=item.food,
+                food_image=item.food.image,
                 food_name=item.food.name,
                 quantity=item.quantity,
                 unit_price=unit_price,

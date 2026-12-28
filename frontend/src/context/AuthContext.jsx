@@ -104,11 +104,7 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
-    if (!auth.access) {
-      setFoods({ data: [], loading: false, error: "" });
-      setCategories({ data: [], loading: false, error: "" });
-      return;
-    }
+  
     fetchFoods();
     fetchCategories();
   }, [auth.access]);

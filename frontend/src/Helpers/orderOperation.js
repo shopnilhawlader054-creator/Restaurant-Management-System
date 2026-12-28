@@ -30,6 +30,10 @@ export async function orderOperation({ action, id, data }) {
       return await orderService.getById(id)
     }
 
+    if (action === 'cancel') {
+      return await orderService.cancel(id)
+    }
+
     throw new Error('Invalid action')
   } catch (err) {
     const message =

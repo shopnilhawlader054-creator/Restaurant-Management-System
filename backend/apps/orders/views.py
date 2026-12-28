@@ -18,7 +18,6 @@ from .serializers import (
 from .services import place_order, update_status, update_payment_status, build_bill
 from apps.common.permissions import IsAdminRole, IsCustomerRole
 
-
 class OrderViewSet(viewsets.ModelViewSet):
     """
     POST   /api/orders/              -> Place order (customer only)
@@ -26,6 +25,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     GET    /api/orders/<id>/         -> Order details
     PATCH  /api/orders/<id>/status/  -> Status update (admin only)
     GET    /api/orders/<id>/bill/    -> Bill (owner or admin)
+    POST   /api/orders/<id>/cancel/  -> Cancel order (PENDING only)
     """
 
     def get_queryset(self):
@@ -37,7 +37,7 @@ class OrderViewSet(viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == 'list':
-            return OrderListSerializer
+            return OrderDetailSerializer
         if self.action == 'create':
             return PlaceOrderSerializer
         if self.action == 'retrieve':
@@ -77,6 +77,17 @@ class OrderViewSet(viewsets.ModelViewSet):
         bill_data = build_bill(order)
         return Response(BillSerializer(bill_data).data)
 
+    @action(detail=True, methods=['post'], url_path='cancel')
+    def cancel(self, request, pk=None):
+        order = self.get_object()
+        if order.status != 'PENDING':
+            return Response(
+                {'detail': 'Only PENDING orders can be cancelled.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        order.status = 'CANCELLED'
+        order.save(update_fields=['status'])
+        return Response(OrderDetailSerializer(order).data, status=status.HTTP_200_OK)
 
 class PaymentViewSet(viewsets.ModelViewSet):
     """

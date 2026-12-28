@@ -6,7 +6,7 @@ from apps.payments.models import Payment
 class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
-        fields = ['food', 'food_name', 'quantity', 'unit_price', 'subtotal']
+        fields = ['food', 'food_name', 'quantity', 'unit_price', 'subtotal','food_image_url']
         read_only_fields = fields
 
 
@@ -18,6 +18,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 
 
 class OrderListSerializer(serializers.ModelSerializer):
+    
     class Meta:
         model = Order
         fields = ['id', 'order_number', 'total_amount', 'status', 'created_at']
@@ -42,26 +43,6 @@ class PlaceOrderSerializer(serializers.Serializer):
     Client-provided price/total/status/customer are ignored.
     """
     payment_method = serializers.ChoiceField(choices=Payment.Method.choices)
-    name = serializers.CharField(max_length=150, trim_whitespace=True)
-    phone = serializers.CharField(max_length=20, trim_whitespace=True)
-    address = serializers.CharField(trim_whitespace=True)
-
-    def validate_name(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("Name cannot be empty.")
-        return value.strip()
-
-    def validate_phone(self, value):
-        cleaned = value.strip()
-        if not cleaned.isdigit() or len(cleaned) != 11:
-            raise serializers.ValidationError("Phone number must be exactly 11 digits.")
-        return cleaned
-
-    def validate_address(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("Address cannot be empty.")
-        return value.strip()
-
 
 class OrderStatusSerializer(serializers.ModelSerializer):
     class Meta:
