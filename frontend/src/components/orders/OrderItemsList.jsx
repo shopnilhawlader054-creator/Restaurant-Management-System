@@ -19,6 +19,8 @@ export default function OrderItemsList({ items = [], maxVisible = 3 }) {
               <img
                 src={item.food_image_url}
                 alt={item.food_name}
+                onLoad={() => console.log('Loaded:', item.food_image_url)}
+                onError={(e) => console.error('Failed:', e.currentTarget.src)}
                 className="h-full w-full object-cover"
               />
             ) : (

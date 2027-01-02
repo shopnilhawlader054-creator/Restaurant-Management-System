@@ -16,7 +16,8 @@ export async function getAllOrders() {
 
 export async function orderOperation({ action, id, data }) {
   // ১. getById-এর আগে id আছে কি না চেক করা
-  if (action === 'getById' && !id) {
+  const actionsRequiringId = ['getById', 'cancel', 'update', 'billPdf']
+if (actionsRequiringId.includes(action) && !id){
     throw new Error('Order ID is required for this action.')
   }
 
@@ -32,6 +33,14 @@ export async function orderOperation({ action, id, data }) {
 
     if (action === 'cancel') {
       return await orderService.cancel(id)
+    }
+
+    if (action === 'update') {
+      return await orderService.update(id, data)
+    }
+
+    if (action === 'billPdf') {
+      return await orderService.billPdf(id)
     }
 
     throw new Error('Invalid action')

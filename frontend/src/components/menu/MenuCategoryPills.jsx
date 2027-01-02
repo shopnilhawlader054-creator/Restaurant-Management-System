@@ -10,18 +10,18 @@ import {
   Utensils,
   Flame,
   Soup,
-  Croissant,
-  IceCream,
-  GlassWater,
+  Fish,
+  Salad,
+  Sandwich,
 } from "lucide-react";
 
 const CATEGORY_ICON = {
   1: Flame,
   2: Utensils,
   3: Soup,
-  4: Croissant,
-  5: IceCream,
-  6: GlassWater,
+  4: Fish,
+  5: Salad,
+  6: Sandwich,
 };
 
 export default function MenuCategory({

@@ -1,7 +1,7 @@
 // src/pages/customer/Checkout.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Utensils } from "lucide-react";
+import { ArrowLeft, AwardIcon, Utensils } from "lucide-react";
 
 import ErrorBanner from "../../components/common/ErrorBanner";
 import LoadingState from "../../components/common/LoadingState";
@@ -12,10 +12,12 @@ import UnavailableItemsModal from "../../components/common/checkout/UnavailableI
 import { useCart } from "../../context/CartContext";
 import { orderOperation } from "../../Helpers/orderOperation";
 import { cartOperation } from "../../Helpers/cartOparation";
+import { useCheckout } from "../../context/CheckoutContext";
 
 export default function Checkout() {
   const navigate = useNavigate();
   const { cart, fetchCart } = useCart();
+  const { fetchOrders } = useCheckout();
 
   const cartItems = cart.data?.items ?? [];
   const subtotal = cart.data?.subtotal ?? "0.00";
@@ -55,6 +57,7 @@ export default function Checkout() {
       });
 
       await fetchCart();
+      await fetchOrders();
       navigate("/");
     } catch (err) {
       if (err.has_unavailable_items?.length) {

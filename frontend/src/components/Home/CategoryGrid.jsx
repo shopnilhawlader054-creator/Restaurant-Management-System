@@ -5,18 +5,18 @@ import {
   Utensils,
   Flame,
   Soup,
-  Croissant,
-  IceCream,
-  GlassWater,
+  Fish,
+  Salad,
+  Sandwich,
 } from "lucide-react";
 
 const CATEGORY_ICON_MAP = {
-  Biryani: Flame,
-  Kebabs: Utensils,
-  Curries: Soup,
-  Breads: Croissant,
-  Desserts: IceCream,
-  Drinks: GlassWater,
+  "Main Course": Flame,
+  Appetizers: Utensils,
+  Soups: Soup,
+  "Sushi & Rolls": Fish,
+  "Salads & Bowls": Salad,
+  Burgers: Sandwich,
 };
 
 const getCategoryIcon = (name) => CATEGORY_ICON_MAP[name] || Utensils;

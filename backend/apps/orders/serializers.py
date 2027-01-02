@@ -11,9 +11,11 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 
 class PaymentSerializer(serializers.ModelSerializer):
+    order_number = serializers.CharField(source="order.order_number", read_only=True)
+    order_status = serializers.CharField(source="order.status", read_only=True)
     class Meta:
         model = Payment
-        fields = ['id', 'method', 'status', 'amount', 'created_at', 'updated_at']
+        fields = ['id', 'method', 'status', 'amount', 'created_at', 'updated_at',"order_number","order_status",]
         read_only_fields = fields
 
 

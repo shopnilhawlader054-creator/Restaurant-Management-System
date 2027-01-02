@@ -1,3 +1,4 @@
+from django.http import HttpResponse, response
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -5,6 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 
 from .models import Order
+from .pdf import render_invoice_pdf
 from apps.payments.models import Payment
 from .serializers import (
     OrderListSerializer,
@@ -75,7 +77,21 @@ class OrderViewSet(viewsets.ModelViewSet):
     def bill(self, request, pk=None):
         order = self.get_object()   # Same queryset -> owner or admin
         bill_data = build_bill(order)
+      
         return Response(BillSerializer(bill_data).data)
+
+    @action(detail=True, methods=['get'], url_path='bill-pdf')
+    def bill_pdf(self, request, pk=None):
+      order = self.get_object()
+      bill_data = build_bill(order)
+    #   bill_data["summary"] = {
+    #          "grand_total": order.total_amount,  # তোমার মডেলের মোট টাকার ফিল্ডের নাম
+    #            }
+    #   bill_data["invoice_number"] = f"INV-{order.id}"
+      pdf_bytes = render_invoice_pdf(bill_data)  # WeasyPrint / ReportLab / etc.
+      response = HttpResponse(pdf_bytes, content_type='application/pdf')
+      response['Content-Disposition'] = f'attachment; filename="invoice-{order.id}.pdf"'
+      return response
 
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel(self, request, pk=None):

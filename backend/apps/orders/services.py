@@ -1,4 +1,5 @@
 from decimal import Decimal
+from urllib import request
 from django.db import transaction
 from django.utils import timezone
 import random
@@ -74,12 +75,13 @@ def place_order(user, order_data):
     # Step 6: Create OrderItem (unit_price taken from database)
     order_items = []
     for item in cart.items.select_related('food').all():
+        image_path = item.food.image.url if item.food.image else ''
         unit_price = item.food.price
         order_items.append(
             OrderItem(
                 order=order,
                 food=item.food,
-                food_image=item.food.image,
+                food_image_url=image_path,
                 food_name=item.food.name,
                 quantity=item.quantity,
                 unit_price=unit_price,
